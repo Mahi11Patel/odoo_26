@@ -49,7 +49,7 @@ export default function MainShell({ activeView, setActiveView, children }: MainS
   };
 
   return (
-    <div className="min-h-screen text-slate-100 flex font-sans">
+    <div className="theme-light min-h-screen text-[#1E293B] bg-[#FAFCFA] flex font-sans select-text">
       {/* Desktop Sidebar */}
       <div className="hidden md:block">
         <Sidebar
@@ -67,7 +67,7 @@ export default function MainShell({ activeView, setActiveView, children }: MainS
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
-              animate={{ opacity: 0.5 }}
+              animate={{ opacity: 0.4 }}
               exit={{ opacity: 0 }}
               onClick={toggleMobileMenu}
               className="fixed inset-0 z-40 bg-black md:hidden"
@@ -96,8 +96,8 @@ export default function MainShell({ activeView, setActiveView, children }: MainS
 
       {/* Main Content Area */}
       <div
-        className={`flex-1 min-h-screen flex flex-col transition-all duration-500 ease-in-out ${
-          collapsed ? "md:pl-16" : "md:pl-64"
+        className={`flex-grow min-h-screen flex flex-col transition-all duration-500 ease-in-out ${
+          collapsed ? "md:pl-20" : "md:pl-64"
         }`}
       >
         {/* Header */}
@@ -107,8 +107,8 @@ export default function MainShell({ activeView, setActiveView, children }: MainS
           onMenuToggle={toggleMobileMenu}
         />
 
-        {/* Content Body */}
-        <main className="flex-grow pt-24 pb-12 px-6 lg:px-8 max-w-7xl w-full mx-auto">
+        {/* Content Body (expanded width to 1600px for breathing room) */}
+        <main className="flex-grow pt-28 pb-16 px-8 lg:px-12 max-w-[1600px] w-full mx-auto">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeView}
