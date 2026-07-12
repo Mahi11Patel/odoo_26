@@ -121,6 +121,26 @@ export class GovernanceController {
     }
   }
 
+  public static async getAcknowledgements(req: Request, res: Response) {
+    try {
+      const acks = await prisma.policyAcknowledgement.findMany({
+        include: { policy: true, user: true },
+        orderBy: { acknowledgedAt: "desc" },
+      });
+      const mapped = acks.map(a => ({
+        id: a.id,
+        employeeName: a.user.name,
+        policyTitle: a.policy.title,
+        acknowledgedDate: a.acknowledgedAt.toISOString().split("T")[0],
+        status: "Acknowledged"
+      }));
+      return res.status(200).json(mapped);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ error: { code: "SERVER_ERROR", message: "Failed to fetch policy acknowledgements." } });
+    }
+  }
+
   // --- Audits ---
   public static async getAudits(req: Request, res: Response) {
     try {

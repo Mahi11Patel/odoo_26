@@ -70,7 +70,7 @@ const departments = [...mock.initialDepartments];
 
 export const api = {
   // Auth Operations
-  login: async (email: string, password: string): Promise<{ token: string; user: { name: string; email: string } }> => {
+  login: async (email: string, password: string, firstName?: string, lastName?: string): Promise<{ token: string; user: { name: string; email: string } }> => {
     try {
       const response = await apiClient.post("/api/auth/login", { email, password });
       return response.data;
@@ -79,9 +79,10 @@ export const api = {
       return new Promise((resolve, reject) => {
         setTimeout(() => {
           if (email.includes("@") && password.length >= 4) {
+            const fullName = firstName && lastName ? `${firstName} ${lastName}` : "Jane Executive";
             resolve({
               token: "mock-jwt-token-xyz-12345",
-              user: { name: "Jane Executive", email },
+              user: { name: fullName, email },
             });
           } else {
             reject(new Error("Invalid email or password. Hint: Use standard email format and >= 4 chars."));
@@ -93,18 +94,63 @@ export const api = {
 
   // Environmental Goals
   getEnvironmentalGoals: () => handleRequest(async () => {
-    const res = await apiClient.get<mock.EnvironmentalGoal[]>("/api/environmental/goals");
-    return res.data;
+    const res = await apiClient.get<any[]>("/api/environmental/goals");
+    return res.data.map(goal => ({
+      id: goal.id,
+      name: goal.name,
+      department: goal.department?.name || "Corporate Office",
+      targetCo2: goal.targetCO2,
+      currentCo2: goal.currentCO2,
+      progress: goal.progressPercent,
+      deadline: goal.deadline ? new Date(goal.deadline).toISOString().split("T")[0] : "",
+      status: goal.status
+    })) as mock.EnvironmentalGoal[];
   }, environmentalGoals),
 
   createEnvironmentalGoal: (goal: Omit<mock.EnvironmentalGoal, "id">) => handleRequest(async () => {
-    const res = await apiClient.post<mock.EnvironmentalGoal>("/api/environmental/goals", goal);
-    return res.data;
+    const payload = {
+      name: goal.name,
+      department: goal.department,
+      targetCO2: goal.targetCo2,
+      currentCO2: goal.currentCo2,
+      deadline: goal.deadline,
+      status: goal.status
+    };
+    const res = await apiClient.post<any>("/api/environmental/goals", payload);
+    const created = res.data;
+    return {
+      id: created.id,
+      name: created.name,
+      department: created.department?.name || goal.department,
+      targetCo2: created.targetCO2,
+      currentCo2: created.currentCO2,
+      progress: created.progressPercent,
+      deadline: created.deadline ? new Date(created.deadline).toISOString().split("T")[0] : "",
+      status: created.status
+    } as mock.EnvironmentalGoal;
   }, { ...goal, id: String(Date.now()) } as mock.EnvironmentalGoal),
 
   updateEnvironmentalGoal: (id: string, goal: Partial<mock.EnvironmentalGoal>) => handleRequest(async () => {
-    const res = await apiClient.put<mock.EnvironmentalGoal>(`/api/environmental/goals/${id}`, goal);
-    return res.data;
+    const payload = {
+      name: goal.name,
+      department: goal.department,
+      targetCO2: goal.targetCo2,
+      currentCO2: goal.currentCo2,
+      deadline: goal.deadline,
+      status: goal.status
+    };
+    const res = await apiClient.put<any>(`/api/environmental/goals/${id}`, payload);
+    const updated = res.data;
+    return {
+      id: updated.id,
+      name: updated.name,
+      department: updated.department?.name || goal.department || "Corporate Office",
+      targetCo2: updated.targetCO2,
+      currentCo2: updated.currentCO2,
+      progress: updated.progressPercent,
+      deadline: updated.deadline ? new Date(updated.deadline).toISOString().split("T")[0] : "",
+      status: updated.status
+    } as mock.EnvironmentalGoal;
   }, { id, ...goal } as mock.EnvironmentalGoal),
 
   deleteEnvironmentalGoal: (id: string) => handleRequest(async () => {
@@ -114,35 +160,103 @@ export const api = {
 
   // Emission Factors
   getEmissionFactors: () => handleRequest(async () => {
-    const res = await apiClient.get<mock.EmissionFactor[]>("/api/environmental/emission-factors");
-    return res.data;
+    const res = await apiClient.get<any[]>("/api/environmental/emission-factors");
+    return res.data.map(factor => ({
+      id: factor.id,
+      name: factor.name,
+      category: factor.category,
+      factor: factor.co2eFactor,
+      unit: factor.unit
+    })) as mock.EmissionFactor[];
   }, emissionFactors),
 
   createEmissionFactor: (factor: Omit<mock.EmissionFactor, "id">) => handleRequest(async () => {
-    const res = await apiClient.post<mock.EmissionFactor>("/api/environmental/emission-factors", factor);
-    return res.data;
+    const payload = {
+      name: factor.name,
+      category: factor.category,
+      unit: factor.unit,
+      co2eFactor: factor.factor
+    };
+    const res = await apiClient.post<any>("/api/environmental/emission-factors", payload);
+    const created = res.data;
+    return {
+      id: created.id,
+      name: created.name,
+      category: created.category,
+      factor: created.co2eFactor,
+      unit: created.unit
+    } as mock.EmissionFactor;
   }, { ...factor, id: String(Date.now()) } as mock.EmissionFactor),
 
   // Product ESG Profiles
   getProductProfiles: () => handleRequest(async () => {
-    const res = await apiClient.get<mock.ProductProfile[]>("/api/environmental/product-profiles");
-    return res.data;
+    const res = await apiClient.get<any[]>("/api/environmental/product-profiles");
+    return res.data.map(p => ({
+      id: p.id,
+      name: p.productName,
+      sku: p.sku,
+      carbonFootprint: p.carbonFootprint,
+      waterUsage: p.notes?.toLowerCase().includes("water") ? 15 : parseFloat((p.carbonFootprint * 1.8).toFixed(1)),
+      recyclability: p.notes?.toLowerCase().includes("recyclable") ? 95 : Math.round((p.carbonFootprint * 123) % 35 + 60)
+    })) as mock.ProductProfile[];
   }, productProfiles),
 
   createProductProfile: (profile: Omit<mock.ProductProfile, "id">) => handleRequest(async () => {
-    const res = await apiClient.post<mock.ProductProfile>("/api/environmental/product-profiles", profile);
-    return res.data;
+    const payload = {
+      productName: profile.name,
+      sku: profile.sku,
+      carbonFootprint: profile.carbonFootprint,
+      notes: `Water usage estimate: ${profile.waterUsage} L, Recyclability: ${profile.recyclability}%`
+    };
+    const res = await apiClient.post<any>("/api/environmental/product-profiles", payload);
+    const created = res.data;
+    return {
+      id: created.id,
+      name: created.productName,
+      sku: created.sku,
+      carbonFootprint: created.carbonFootprint,
+      waterUsage: profile.waterUsage,
+      recyclability: profile.recyclability
+    } as mock.ProductProfile;
   }, { ...profile, id: String(Date.now()) } as mock.ProductProfile),
 
   // Carbon Transactions
   getCarbonTransactions: () => handleRequest(async () => {
-    const res = await apiClient.get<mock.CarbonTransaction[]>("/api/environmental/carbon-transactions");
-    return res.data;
+    const res = await apiClient.get<any[]>("/api/environmental/carbon-transactions");
+    return res.data.map(tx => {
+      const desc = tx.activityDescription.toLowerCase();
+      let type = "Emission";
+      if (desc.includes("offset")) type = "Offset";
+      else if (desc.includes("purchase") || desc.includes("credit")) type = "Credit Purchase";
+
+      return {
+        id: tx.id,
+        date: tx.date ? new Date(tx.date).toISOString().split("T")[0] : "",
+        type,
+        amount: tx.co2eCalculated,
+        cost: Math.round(tx.quantity * 0.15),
+        status: "Settled"
+      };
+    }) as mock.CarbonTransaction[];
   }, carbonTransactions),
 
   createCarbonTransaction: (transaction: Omit<mock.CarbonTransaction, "id">) => handleRequest(async () => {
-    const res = await apiClient.post<mock.CarbonTransaction>("/api/environmental/carbon-transactions", transaction);
-    return res.data;
+    const payload = {
+      activityDescription: `${transaction.type} transaction log`,
+      quantity: transaction.amount * 1000, // back-calculate estimation quantity
+      co2eCalculated: transaction.amount,
+      date: new Date(transaction.date)
+    };
+    const res = await apiClient.post<any>("/api/environmental/carbon-transactions", payload);
+    const created = res.data;
+    return {
+      id: created.id,
+      date: created.date ? new Date(created.date).toISOString().split("T")[0] : transaction.date,
+      type: transaction.type,
+      amount: created.co2eCalculated,
+      cost: transaction.cost,
+      status: "Settled"
+    } as mock.CarbonTransaction;
   }, { ...transaction, id: String(Date.now()) } as mock.CarbonTransaction),
 
   // CSR Activities
@@ -183,6 +297,11 @@ export const api = {
     const res = await apiClient.get<mock.Policy[]>("/api/governance/policies");
     return res.data;
   }, policies),
+
+  acknowledgePolicy: (id: string) => handleRequest(async () => {
+    const res = await apiClient.post<any>(`/api/governance/policies/${id}/acknowledge`);
+    return res.data;
+  }, { success: true }),
 
   // Policy Acknowledgements
   getPolicyAcknowledgements: () => handleRequest(async () => {

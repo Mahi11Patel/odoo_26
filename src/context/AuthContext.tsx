@@ -13,7 +13,7 @@ interface AuthContextType {
   token: string | null;
   loading: boolean;
   isTransitioning: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, firstName?: string, lastName?: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -44,10 +44,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("unauthorized-api-call", handleUnauthorized);
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, firstName?: string, lastName?: string) => {
     setIsTransitioning(true);
     try {
-      const data = await api.login(email, password);
+      const data = await api.login(email, password, firstName, lastName);
+      
+      if (firstName && lastName) {
+        data.user.name = `${firstName} ${lastName}`;
+      }
+      
       // Save token and user details
       localStorage.setItem("ecosphere_token", data.token);
       localStorage.setItem("ecosphere_user", JSON.stringify(data.user));

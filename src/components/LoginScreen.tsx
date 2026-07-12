@@ -7,9 +7,11 @@ import * as z from "zod";
 import { useAuth } from "@/context/AuthContext";
 import { EcoSphereLogo } from "./layout/Sidebar";
 import { motion } from "framer-motion";
-import { Lock, Mail, Loader2 } from "lucide-react";
+import { Lock, Mail, Loader2, User } from "lucide-react";
 
 const loginSchema = z.object({
+  firstName: z.string().optional().or(z.literal("")),
+  lastName: z.string().optional().or(z.literal("")),
   email: z.string().min(1, "Email is required").email("Invalid email address"),
   password: z.string().min(4, "Password must be at least 4 characters"),
   rememberMe: z.boolean().optional(),
@@ -95,7 +97,7 @@ export default function LoginScreen() {
     setErrorMsg(null);
     setIsLoading(true);
     try {
-      await login(data.email, data.password);
+      await login(data.email, data.password, data.firstName, data.lastName);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Invalid credentials. Please try again.";
       setErrorMsg(message);
@@ -142,6 +144,25 @@ export default function LoginScreen() {
 
         {/* Login Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 relative">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-2">
+            <LoginInput
+              label="First Name"
+              type="text"
+              placeholder="Enter first name"
+              error={errors.firstName?.message}
+              icon={User}
+              {...register("firstName")}
+            />
+            <LoginInput
+              label="Last Name"
+              type="text"
+              placeholder="Enter last name"
+              error={errors.lastName?.message}
+              icon={User}
+              {...register("lastName")}
+            />
+          </div>
+
           <LoginInput
             label="Email Address"
             type="email"

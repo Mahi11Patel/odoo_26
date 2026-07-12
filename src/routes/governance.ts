@@ -29,6 +29,7 @@ router.delete(
   GovernanceController.deletePolicy
 );
 router.post("/policies/:id/acknowledge", GovernanceController.acknowledgePolicy);
+router.get("/acknowledgements", GovernanceController.getAcknowledgements);
 
 // --- Audits ---
 router.get("/audits/export", GovernanceController.exportAudits);

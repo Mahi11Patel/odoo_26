@@ -85,7 +85,9 @@ export interface Policy {
   title: string;
   category: string;
   publishedDate: string;
-  status: "Active" | "Archived";
+  description?: string;
+  version?: string;
+  status: "Active" | "Archived" | "Acknowledged" | "Pending";
 }
 
 export interface PolicyAcknowledgment {

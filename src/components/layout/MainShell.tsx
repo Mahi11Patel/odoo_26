@@ -105,6 +105,7 @@ export default function MainShell({ activeView, setActiveView, children }: MainS
           activeView={activeView}
           collapsed={collapsed}
           onMenuToggle={toggleMobileMenu}
+          setActiveView={setActiveView}
         />
 
         {/* Content Body (expanded width to 1600px for breathing room) */}

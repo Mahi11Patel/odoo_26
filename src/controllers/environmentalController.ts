@@ -202,21 +202,39 @@ export class EnvironmentalController {
 
   public static async createGoal(req: Request, res: Response) {
     try {
-      const { name, departmentId, targetCO2, currentCO2, deadline, status } = req.body;
+      const { name, departmentId, department, targetCO2, targetCo2, currentCO2, currentCo2, deadline, status } = req.body;
       
+      const tVal = targetCO2 !== undefined ? targetCO2 : (targetCo2 !== undefined ? targetCo2 : 0);
+      const cVal = currentCO2 !== undefined ? currentCO2 : (currentCo2 !== undefined ? currentCo2 : 0);
+      
+      let resolvedDeptId = departmentId;
+      if (!resolvedDeptId && department) {
+        const deptObj = await prisma.department.findFirst({
+          where: {
+            OR: [
+              { name: department },
+              { code: department },
+              { id: department }
+            ]
+          }
+        });
+        if (deptObj) resolvedDeptId = deptObj.id;
+      }
+
       // Calculate derived progress
-      const progressPercent = targetCO2 > 0 ? Math.min(Math.round((currentCO2 / targetCO2) * 100), 100) : 0;
+      const progressPercent = tVal > 0 ? Math.min(Math.round((cVal / tVal) * 100), 100) : 0;
 
       const goal = await prisma.environmentalGoal.create({
         data: {
           name,
-          departmentId,
-          targetCO2,
-          currentCO2,
+          departmentId: resolvedDeptId,
+          targetCO2: tVal,
+          currentCO2: cVal,
           progressPercent,
           deadline: new Date(deadline),
           status,
         },
+        include: { department: true },
       });
 
       return res.status(201).json(goal);
@@ -228,7 +246,7 @@ export class EnvironmentalController {
 
   public static async updateGoal(req: Request, res: Response) {
     try {
-      const { name, departmentId, targetCO2, currentCO2, deadline, status } = req.body;
+      const { name, departmentId, department, targetCO2, targetCo2, currentCO2, currentCo2, deadline, status } = req.body;
 
       // Find current goal details to compute correct progress if partial update
       const currentGoal = await prisma.environmentalGoal.findUnique({
@@ -239,22 +257,40 @@ export class EnvironmentalController {
         return res.status(404).json({ error: { code: "NOT_FOUND", message: "Environmental goal not found." } });
       }
 
-      const nextTarget = targetCO2 !== undefined ? targetCO2 : currentGoal.targetCO2;
-      const nextCurrent = currentCO2 !== undefined ? currentCO2 : currentGoal.currentCO2;
+      const inputTarget = targetCO2 !== undefined ? targetCO2 : targetCo2;
+      const inputCurrent = currentCO2 !== undefined ? currentCO2 : currentCo2;
+
+      const nextTarget = inputTarget !== undefined ? inputTarget : currentGoal.targetCO2;
+      const nextCurrent = inputCurrent !== undefined ? inputCurrent : currentGoal.currentCO2;
       
       const progressPercent = nextTarget > 0 ? Math.min(Math.round((nextCurrent / nextTarget) * 100), 100) : 0;
+
+      let resolvedDeptId = departmentId;
+      if (!resolvedDeptId && department) {
+        const deptObj = await prisma.department.findFirst({
+          where: {
+            OR: [
+              { name: department },
+              { code: department },
+              { id: department }
+            ]
+          }
+        });
+        if (deptObj) resolvedDeptId = deptObj.id;
+      }
 
       const goal = await prisma.environmentalGoal.update({
         where: { id: (req.params.id as string) },
         data: {
           name,
-          departmentId,
-          targetCO2,
-          currentCO2,
+          departmentId: resolvedDeptId,
+          targetCO2: nextTarget,
+          currentCO2: nextCurrent,
           progressPercent,
           deadline: deadline ? new Date(deadline) : undefined,
           status,
         },
+        include: { department: true },
       });
 
       return res.status(200).json(goal);
