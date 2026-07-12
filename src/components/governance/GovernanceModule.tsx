@@ -100,7 +100,16 @@ export default function GovernanceModule({ initialView = "governance" }: Governa
       });
 
       if (!response.ok) {
-        throw new Error("Failed to export data");
+        let errMsg = "Failed to export data.";
+        try {
+          const errData = await response.json();
+          if (errData && errData.error && errData.error.message) {
+            errMsg = errData.error.message;
+          }
+        } catch {
+          // ignore parsing error
+        }
+        throw new Error(errMsg);
       }
 
       const blob = await response.blob();
@@ -112,9 +121,10 @@ export default function GovernanceModule({ initialView = "governance" }: Governa
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error(error);
-      alert("Failed to export governance audits. Please check if the backend is running.");
+    } catch (error: unknown) {
+      console.error("Audits export error detail:", error);
+      const msg = error instanceof Error ? error.message : String(error);
+      alert(`Export failed: ${msg}`);
     }
   };
 

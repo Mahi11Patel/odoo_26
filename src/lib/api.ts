@@ -1,6 +1,45 @@
 import axios from "axios";
 import * as mock from "./mockData";
 
+interface EnvGoalBackend {
+  id: string;
+  name: string;
+  department?: { name: string };
+  targetCO2: number;
+  currentCO2: number;
+  progressPercent: number;
+  deadline?: string;
+  status: string;
+}
+
+interface EmissionFactorBackend {
+  id: string;
+  name: string;
+  category: string;
+  co2eFactor: number;
+  unit: string;
+}
+
+interface ProductProfileBackend {
+  id: string;
+  productName: string;
+  sku: string;
+  carbonFootprint: number;
+  notes?: string;
+}
+
+interface CarbonTransactionBackend {
+  id: string;
+  date?: string;
+  activityDescription: string;
+  co2eCalculated: number;
+  quantity: number;
+}
+
+interface PolicyAcknowledgeRes {
+  success: boolean;
+}
+
 // Initialize base API client
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -94,7 +133,7 @@ export const api = {
 
   // Environmental Goals
   getEnvironmentalGoals: () => handleRequest(async () => {
-    const res = await apiClient.get<any[]>("/api/environmental/goals");
+    const res = await apiClient.get<EnvGoalBackend[]>("/api/environmental/goals");
     return res.data.map(goal => ({
       id: goal.id,
       name: goal.name,
@@ -116,7 +155,7 @@ export const api = {
       deadline: goal.deadline,
       status: goal.status
     };
-    const res = await apiClient.post<any>("/api/environmental/goals", payload);
+    const res = await apiClient.post<EnvGoalBackend>("/api/environmental/goals", payload);
     const created = res.data;
     return {
       id: created.id,
@@ -139,7 +178,7 @@ export const api = {
       deadline: goal.deadline,
       status: goal.status
     };
-    const res = await apiClient.put<any>(`/api/environmental/goals/${id}`, payload);
+    const res = await apiClient.put<EnvGoalBackend>(`/api/environmental/goals/${id}`, payload);
     const updated = res.data;
     return {
       id: updated.id,
@@ -160,7 +199,7 @@ export const api = {
 
   // Emission Factors
   getEmissionFactors: () => handleRequest(async () => {
-    const res = await apiClient.get<any[]>("/api/environmental/emission-factors");
+    const res = await apiClient.get<EmissionFactorBackend[]>("/api/environmental/emission-factors");
     return res.data.map(factor => ({
       id: factor.id,
       name: factor.name,
@@ -177,7 +216,7 @@ export const api = {
       unit: factor.unit,
       co2eFactor: factor.factor
     };
-    const res = await apiClient.post<any>("/api/environmental/emission-factors", payload);
+    const res = await apiClient.post<EmissionFactorBackend>("/api/environmental/emission-factors", payload);
     const created = res.data;
     return {
       id: created.id,
@@ -190,7 +229,7 @@ export const api = {
 
   // Product ESG Profiles
   getProductProfiles: () => handleRequest(async () => {
-    const res = await apiClient.get<any[]>("/api/environmental/product-profiles");
+    const res = await apiClient.get<ProductProfileBackend[]>("/api/environmental/product-profiles");
     return res.data.map(p => ({
       id: p.id,
       name: p.productName,
@@ -208,7 +247,7 @@ export const api = {
       carbonFootprint: profile.carbonFootprint,
       notes: `Water usage estimate: ${profile.waterUsage} L, Recyclability: ${profile.recyclability}%`
     };
-    const res = await apiClient.post<any>("/api/environmental/product-profiles", payload);
+    const res = await apiClient.post<ProductProfileBackend>("/api/environmental/product-profiles", payload);
     const created = res.data;
     return {
       id: created.id,
@@ -222,7 +261,7 @@ export const api = {
 
   // Carbon Transactions
   getCarbonTransactions: () => handleRequest(async () => {
-    const res = await apiClient.get<any[]>("/api/environmental/carbon-transactions");
+    const res = await apiClient.get<CarbonTransactionBackend[]>("/api/environmental/carbon-transactions");
     return res.data.map(tx => {
       const desc = tx.activityDescription.toLowerCase();
       let type = "Emission";
@@ -247,7 +286,7 @@ export const api = {
       co2eCalculated: transaction.amount,
       date: new Date(transaction.date)
     };
-    const res = await apiClient.post<any>("/api/environmental/carbon-transactions", payload);
+    const res = await apiClient.post<CarbonTransactionBackend>("/api/environmental/carbon-transactions", payload);
     const created = res.data;
     return {
       id: created.id,
@@ -299,7 +338,7 @@ export const api = {
   }, policies),
 
   acknowledgePolicy: (id: string) => handleRequest(async () => {
-    const res = await apiClient.post<any>(`/api/governance/policies/${id}/acknowledge`);
+    const res = await apiClient.post<PolicyAcknowledgeRes>(`/api/governance/policies/${id}/acknowledge`);
     return res.data;
   }, { success: true }),
 

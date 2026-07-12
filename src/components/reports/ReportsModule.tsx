@@ -106,7 +106,16 @@ export default function ReportsModule({ initialView = "reports" }: ReportsModule
       });
 
       if (!response.ok) {
-        throw new Error("Failed to export custom report");
+        let errMsg = "Failed to export report.";
+        try {
+          const errData = await response.json();
+          if (errData && errData.error && errData.error.message) {
+            errMsg = errData.error.message;
+          }
+        } catch {
+          // ignore parsing error
+        }
+        throw new Error(errMsg);
       }
 
       const blob = await response.blob();
@@ -118,9 +127,10 @@ export default function ReportsModule({ initialView = "reports" }: ReportsModule
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error(error);
-      alert("Failed to export report. Please ensure the backend server is running.");
+    } catch (error: unknown) {
+      console.error("Custom report export error detail:", error);
+      const msg = error instanceof Error ? error.message : String(error);
+      alert(`Export failed: ${msg}`);
     }
   };
 

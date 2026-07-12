@@ -18,12 +18,23 @@ export class ExportService {
         doc.fontSize(10).text(`Exported on: ${new Date().toLocaleString()}`, { align: "right" });
         doc.moveDown(2);
 
-        // Explicit column widths matching custom report layout
-        const colWidths = [70, 160, 100, 100, 55, 55];
+        // Calculate dynamic column widths to fit the 552pt printable width (612 page width - 30 margin * 2)
+        const numCols = headers.length;
+        const defaultWidth = Math.floor(540 / numCols);
+        const colWidths = new Array(numCols).fill(defaultWidth);
+        if (numCols === 6) {
+          colWidths[0] = 70;
+          colWidths[1] = 160;
+          colWidths[2] = 100;
+          colWidths[3] = 100;
+          colWidths[4] = 55;
+          colWidths[5] = 55;
+        }
+
         const getColX = (index: number): number => {
           let x = 30;
           for (let i = 0; i < index; i++) {
-            x += colWidths[i] || 90;
+            x += colWidths[i] || defaultWidth;
           }
           return x;
         };
@@ -33,7 +44,7 @@ export class ExportService {
         // Draw Headers
         doc.font("Helvetica-Bold").fontSize(9).fillColor("#1e293b"); // Slate 800
         headers.forEach((header, index) => {
-          const colWidth = colWidths[index] || 90;
+          const colWidth = colWidths[index] || defaultWidth;
           doc.text(header, getColX(index), startY, {
             width: colWidth - 8,
           });
@@ -41,7 +52,7 @@ export class ExportService {
         doc.font("Helvetica");
 
         doc.moveDown(0.5);
-        doc.moveTo(30, doc.y).lineTo(570, doc.y).strokeColor("#cbd5e1").stroke();
+        doc.moveTo(30, doc.y).lineTo(582, doc.y).strokeColor("#cbd5e1").stroke();
         doc.moveDown(0.5);
 
         // Draw Rows
@@ -53,7 +64,7 @@ export class ExportService {
           let maxCellHeight = 12;
           row.forEach((cell, index) => {
             const text = cell === null || cell === undefined ? "" : String(cell);
-            const colWidth = colWidths[index] || 90;
+            const colWidth = colWidths[index] || defaultWidth;
             const cellHeight = doc.heightOfString(text, { width: colWidth - 8 });
             if (cellHeight > maxCellHeight) {
               maxCellHeight = cellHeight;
@@ -68,7 +79,7 @@ export class ExportService {
             // Redraw headers on new page
             doc.font("Helvetica-Bold").fontSize(9).fillColor("#1e293b");
             headers.forEach((header, index) => {
-              const colWidth = colWidths[index] || 90;
+              const colWidth = colWidths[index] || defaultWidth;
               doc.text(header, getColX(index), startY, {
                 width: colWidth - 8,
               });
@@ -76,7 +87,7 @@ export class ExportService {
             doc.font("Helvetica");
             
             doc.moveDown(0.5);
-            doc.moveTo(30, doc.y).lineTo(570, doc.y).strokeColor("#cbd5e1").stroke();
+            doc.moveTo(30, doc.y).lineTo(582, doc.y).strokeColor("#cbd5e1").stroke();
             doc.moveDown(0.5);
             startY = doc.y;
             doc.fontSize(8).fillColor("#475569");
@@ -85,7 +96,7 @@ export class ExportService {
           // Draw the cells of the current row
           row.forEach((cell, index) => {
             const text = cell === null || cell === undefined ? "" : String(cell);
-            const colWidth = colWidths[index] || 90;
+            const colWidth = colWidths[index] || defaultWidth;
             doc.text(text, getColX(index), startY, {
               width: colWidth - 8,
             });
@@ -95,7 +106,7 @@ export class ExportService {
           doc.y = startY + maxCellHeight + 6;
 
           // Draw row separator line
-          doc.moveTo(30, doc.y).lineTo(570, doc.y).strokeColor("#f1f5f9").stroke();
+          doc.moveTo(30, doc.y).lineTo(582, doc.y).strokeColor("#f1f5f9").stroke();
           doc.y += 4;
         });
 
