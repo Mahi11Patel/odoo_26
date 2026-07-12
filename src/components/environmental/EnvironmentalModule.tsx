@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { EnvironmentalGoal, EmissionFactor, ProductProfile, CarbonTransaction } from "@/lib/mockData";
-import { Plus, Edit2, Trash2, Download, X, Loader2, Leaf, Zap, ArrowRight } from "lucide-react";
-import { FloatingInput, CustomSelect } from "../FormComponents";
+import { Plus, Edit2, Trash2, Download, Loader2, Leaf, Zap, ArrowRight } from "lucide-react";
+import { FloatingInput, CustomSelect, Modal, ModalHeader, ModalFooter, PremiumDatePicker } from "../FormComponents";
 
 interface EnvironmentalModuleProps {
   initialView?: string;
@@ -515,105 +515,80 @@ export default function EnvironmentalModule({ initialView = "environmental" }: E
         </div>
       )}
 
-      {/* CRUD Slide-in Drawer */}
-      {showDrawer && (
-        <>
-          <div
-            onClick={() => setShowDrawer(false)}
-            className="fixed inset-0 bg-black/45 backdrop-blur-xs z-40 transition-opacity"
-          />
-          <div className="fixed top-0 right-0 h-screen w-full max-w-md bg-white border-l border-[#1B5E20]/15 z-50 p-6 flex flex-col justify-between shadow-2xl animate-slide-in">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                <h3 className="text-xl font-bold text-[#1E293B]">
-                  {editId ? "Edit Environmental Goal" : "New Environmental Goal"}
-                </h3>
-                <button
-                  onClick={() => setShowDrawer(false)}
-                  className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors"
-                >
-                  <X size={20} />
-                </button>
-              </div>
+      {/* CRUD Centered Modal */}
+      <Modal
+        isOpen={showDrawer}
+        onClose={() => setShowDrawer(false)}
+        maxWidth="max-w-[800px]"
+      >
+        <ModalHeader
+          title={editId ? "Edit Environmental Goal" : "New Environmental Goal"}
+          subtitle="Configure department parameters and define carbon targets."
+          onClose={() => setShowDrawer(false)}
+        />
 
-              <form id="goal-form" onSubmit={handleSaveGoal} className="space-y-4">
-                <FloatingInput
-                  label="Goal Name / Action"
-                  type="text"
-                  value={goalName}
-                  onChange={(e) => setGoalName(e.target.value)}
-                  required
-                />
+        <div className="flex-grow overflow-y-auto p-8">
+          <form id="goal-form" onSubmit={handleSaveGoal} className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+            <FloatingInput
+              label="Goal Name / Action"
+              type="text"
+              value={goalName}
+              onChange={(e) => setGoalName(e.target.value)}
+              required
+            />
 
-                <CustomSelect
-                  label="Target Department"
-                  value={goalDept}
-                  onChange={(e) => setGoalDept(e.target.value)}
-                  options={[
-                    { value: "Operations", label: "Operations" },
-                    { value: "Logistics", label: "Logistics" },
-                    { value: "IT Infrastructure", label: "IT Infrastructure" },
-                    { value: "Human Resources", label: "Human Resources" },
-                  ]}
-                />
+            <CustomSelect
+              label="Target Department"
+              value={goalDept}
+              onChange={(e) => setGoalDept(e.target.value)}
+              options={[
+                { value: "Operations", label: "Operations" },
+                { value: "Logistics", label: "Logistics" },
+                { value: "IT Infrastructure", label: "IT Infrastructure" },
+                { value: "Human Resources", label: "Human Resources" },
+              ]}
+            />
 
-                <div className="grid grid-cols-2 gap-4">
-                  <FloatingInput
-                    label="Target CO2 (t)"
-                    type="number"
-                    value={goalTarget}
-                    onChange={(e) => setGoalTarget(e.target.value)}
-                    required
-                  />
-                  <FloatingInput
-                    label="Current CO2 (t)"
-                    type="number"
-                    value={goalCurrent}
-                    onChange={(e) => setGoalCurrent(e.target.value)}
-                    required
-                  />
-                </div>
+            <FloatingInput
+              label="Target CO2 (t)"
+              type="number"
+              value={goalTarget}
+              onChange={(e) => setGoalTarget(e.target.value)}
+              required
+            />
+            <FloatingInput
+              label="Current CO2 (t)"
+              type="number"
+              value={goalCurrent}
+              onChange={(e) => setGoalCurrent(e.target.value)}
+              required
+            />
 
-                <FloatingInput
-                  label="Deadline Date"
-                  type="date"
-                  value={goalDeadline}
-                  onChange={(e) => setGoalDeadline(e.target.value)}
-                  required
-                />
+            <PremiumDatePicker
+              label="Deadline Date"
+              value={goalDeadline}
+              onChange={(dateStr) => setGoalDeadline(dateStr)}
+            />
 
-                <CustomSelect
-                  label="Status"
-                  value={goalStatus}
-                  onChange={(e) => setGoalStatus(e.target.value as "Active" | "On Track" | "Completed")}
-                  options={[
-                    { value: "Active", label: "Active" },
-                    { value: "On Track", label: "On Track" },
-                    { value: "Completed", label: "Completed" },
-                  ]}
-                />
-              </form>
-            </div>
+            <CustomSelect
+              label="Status"
+              value={goalStatus}
+              onChange={(e) => setGoalStatus(e.target.value as "Active" | "On Track" | "Completed")}
+              options={[
+                { value: "Active", label: "Active" },
+                { value: "On Track", label: "On Track" },
+                { value: "Completed", label: "Completed" },
+              ]}
+            />
+          </form>
+        </div>
 
-            <div className="border-t border-slate-100 pt-4 flex gap-3">
-              <button
-                type="button"
-                onClick={() => setShowDrawer(false)}
-                className="flex-1 py-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold text-sm transition-all"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                form="goal-form"
-                className="flex-1 py-3 rounded-lg bg-[#1B5E20] hover:bg-[#2E7D32] text-white font-semibold text-sm shadow-sm transition-all"
-              >
-                Save Changes
-              </button>
-            </div>
-          </div>
-        </>
-      )}
+        <ModalFooter
+          onCancel={() => setShowDrawer(false)}
+          submitText="Save Changes"
+          formId="goal-form"
+        />
+      </Modal>
     </div>
   );
 }

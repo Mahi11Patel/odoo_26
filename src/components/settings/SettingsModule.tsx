@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { Department } from "@/lib/mockData";
-import { Plus, X, Info, Settings, Loader2, ArrowRight } from "lucide-react";
-import { FloatingInput, CustomSelect } from "../FormComponents";
+import { Plus, Info, Settings, Loader2, ArrowRight } from "lucide-react";
+import { FloatingInput, CustomSelect, Modal, ModalHeader, ModalFooter } from "../FormComponents";
 
 interface SettingsModuleProps {
   initialView?: string;
@@ -463,100 +463,81 @@ export default function SettingsModule({ initialView = "settings" }: SettingsMod
         </div>
       )}
 
-      {/* Create Department Drawer */}
-      {showDrawer && (
-        <>
-          <div
-            onClick={() => setShowDrawer(false)}
-            className="fixed inset-0 bg-black/45 backdrop-blur-xs z-40"
-          />
-          <div className="fixed top-0 right-0 h-screen w-full max-w-md bg-white border-l border-[#1B5E20]/15 z-50 p-6 flex flex-col justify-between shadow-2xl animate-slide-in">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                <h3 className="text-xl font-bold text-[#1E293B]">Register Corporate Department</h3>
-                <button
-                  onClick={() => setShowDrawer(false)}
-                  className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors"
-                >
-                  <X size={20} />
-                </button>
-              </div>
+      {/* Create Department Centered Modal */}
+      <Modal
+        isOpen={showDrawer}
+        onClose={() => setShowDrawer(false)}
+        maxWidth="max-w-[800px]"
+      >
+        <ModalHeader
+          title="Register Corporate Department"
+          subtitle="Formulate department identifiers and operational division hierarchy."
+          onClose={() => setShowDrawer(false)}
+        />
 
-              <form id="dept-form" onSubmit={handleCreateDepartment} className="space-y-4">
-                <FloatingInput
-                  label="Department Name"
-                  type="text"
-                  value={deptName}
-                  onChange={(e) => setDeptName(e.target.value)}
-                  required
-                />
-                
-                <FloatingInput
-                  label="Department Code"
-                  type="text"
-                  value={deptCode}
-                  onChange={(e) => setDeptCode(e.target.value)}
-                  required
-                />
+        <div className="flex-grow overflow-y-auto p-8">
+          <form id="dept-form" onSubmit={handleCreateDepartment} className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+            <FloatingInput
+              label="Department Name"
+              type="text"
+              value={deptName}
+              onChange={(e) => setDeptName(e.target.value)}
+              required
+            />
 
-                <FloatingInput
-                  label="Lead Executive / Head Name"
-                  type="text"
-                  value={deptHead}
-                  onChange={(e) => setDeptHead(e.target.value)}
-                  required
-                />
+            <FloatingInput
+              label="Department Code"
+              type="text"
+              value={deptCode}
+              onChange={(e) => setDeptCode(e.target.value)}
+              required
+            />
 
-                <CustomSelect
-                  label="Parent Division"
-                  value={deptParent}
-                  onChange={(e) => setDeptParent(e.target.value)}
-                  options={[
-                    { value: "Executive Board", label: "Executive Board" },
-                    { value: "Operations", label: "Operations Division" },
-                    { value: "HR & Culture", label: "Culture & HR Division" },
-                  ]}
-                />
+            <FloatingInput
+              label="Lead Executive / Head Name"
+              type="text"
+              value={deptHead}
+              onChange={(e) => setDeptHead(e.target.value)}
+              required
+            />
 
-                <FloatingInput
-                  label="Employee Count"
-                  type="number"
-                  value={deptEmployees}
-                  onChange={(e) => setDeptEmployees(e.target.value)}
-                  required
-                />
+            <CustomSelect
+              label="Parent Division"
+              value={deptParent}
+              onChange={(e) => setDeptParent(e.target.value)}
+              options={[
+                { value: "Executive Board", label: "Executive Board" },
+                { value: "Operations", label: "Operations Division" },
+                { value: "HR & Culture", label: "Culture & HR Division" },
+              ]}
+            />
 
-                <CustomSelect
-                  label="Status"
-                  value={deptStatus}
-                  onChange={(e) => setDeptStatus(e.target.value as "Active" | "Inactive")}
-                  options={[
-                    { value: "Active", label: "Active" },
-                    { value: "Inactive", label: "Inactive" },
-                  ]}
-                />
-              </form>
-            </div>
+            <FloatingInput
+              label="Employee Count"
+              type="number"
+              value={deptEmployees}
+              onChange={(e) => setDeptEmployees(e.target.value)}
+              required
+            />
 
-            <div className="border-t border-slate-100 pt-4 flex gap-3">
-              <button
-                type="button"
-                onClick={() => setShowDrawer(false)}
-                className="flex-1 py-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold text-sm transition-all"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                form="dept-form"
-                className="flex-1 py-3 rounded-lg bg-[#1B5E20] hover:bg-[#2E7D32] text-white font-semibold text-sm shadow-sm transition-all"
-              >
-                Register Division
-              </button>
-            </div>
-          </div>
-        </>
-      )}
+            <CustomSelect
+              label="Status"
+              value={deptStatus}
+              onChange={(e) => setDeptStatus(e.target.value as "Active" | "Inactive")}
+              options={[
+                { value: "Active", label: "Active" },
+                { value: "Inactive", label: "Inactive" },
+              ]}
+            />
+          </form>
+        </div>
+
+        <ModalFooter
+          onCancel={() => setShowDrawer(false)}
+          submitText="Register Division"
+          formId="dept-form"
+        />
+      </Modal>
     </div>
   );
 }
