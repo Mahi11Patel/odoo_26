@@ -9,7 +9,7 @@ interface DashboardProps {
   onNavigate: (view: string) => void;
 }
 
-// Simple CountUp helper component
+// CountUp helper component
 function CountUp({ value, duration = 1000 }: { value: number; duration?: number }) {
   const [count, setCount] = useState(0);
 
@@ -19,7 +19,7 @@ function CountUp({ value, duration = 1000 }: { value: number; duration?: number 
     if (start === end) return;
 
     const totalMiliseconds = duration;
-    const incrementTime = 16; // approx 60fps
+    const incrementTime = 16; // 60fps
     const totalSteps = totalMiliseconds / incrementTime;
     const stepIncrement = (end - start) / totalSteps;
 
@@ -39,8 +39,8 @@ function CountUp({ value, duration = 1000 }: { value: number; duration?: number 
   return <span>{count}</span>;
 }
 
-// Progress Ring Helper
-function ProgressRing({ score, colorClass, size = 64 }: { score: number; colorClass: string; size?: number }) {
+// Progress Ring Helper (size expanded to 80 for visibility)
+function ProgressRing({ score, colorClass, size = 80 }: { score: number; colorClass: string; size?: number }) {
   const radius = size * 0.4;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (score / 100) * circumference;
@@ -48,27 +48,25 @@ function ProgressRing({ score, colorClass, size = 64 }: { score: number; colorCl
   return (
     <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
       <svg className="w-full h-full -rotate-90">
-        {/* Track circle */}
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          className="stroke-white/5 fill-transparent"
-          strokeWidth="4"
+          className="stroke-[#1B5E20]/5 fill-transparent"
+          strokeWidth="5"
         />
-        {/* Progress circle */}
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           className={`fill-transparent transition-all duration-1000 ease-out ${colorClass}`}
-          strokeWidth="4"
+          strokeWidth="5"
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}
           strokeLinecap="round"
         />
       </svg>
-      <div className="absolute text-sm font-semibold text-white">
+      <div className="absolute text-base font-bold text-[#1E293B]">
         <CountUp value={score} />
       </div>
     </div>
@@ -76,7 +74,6 @@ function ProgressRing({ score, colorClass, size = 64 }: { score: number; colorCl
 }
 
 export default function DashboardModule({ onNavigate }: DashboardProps) {
-  // Chart and feed data
   const chartData = [
     { name: "Jan", emissions: 140 },
     { name: "Feb", emissions: 135 },
@@ -93,132 +90,131 @@ export default function DashboardModule({ onNavigate }: DashboardProps) {
   ];
 
   const deptRankings = [
-    { name: "IT Infrastructure", score: 94, color: "bg-emerald-400" },
-    { name: "Operations", score: 88, color: "bg-emerald-500" },
-    { name: "Finance", score: 81, color: "bg-emerald-600" },
-    { name: "Logistics", score: 73, color: "bg-emerald-700" },
-    { name: "HR & Culture", score: 68, color: "bg-emerald-800" },
+    { name: "IT Infrastructure", score: 94, color: "bg-[#1B5E20]" },
+    { name: "Operations", score: 88, color: "bg-[#2E7D32]" },
+    { name: "Finance", score: 81, color: "bg-[#43A047]" },
+    { name: "Logistics", score: 73, color: "bg-teal-700" },
+    { name: "HR & Culture", score: 68, color: "bg-slate-600" },
   ];
 
   const activities = [
-    { text: "Tree planting event completed", module: "Social", time: "2 hours ago" },
-    { text: "New compliance issue logged", module: "Governance", time: "5 hours ago" },
-    { text: "Carbon transactions updated", module: "Environmental", time: "1 day ago" },
-    { text: "Audit completed", module: "Governance", time: "2 days ago" },
+    { text: "Tree planting event completed", module: "Social", time: "2 hours ago", color: "text-[#1565C0] bg-blue-50 border-blue-100" },
+    { text: "New compliance issue logged", module: "Governance", time: "5 hours ago", color: "text-indigo-700 bg-indigo-50 border-indigo-100" },
+    { text: "Carbon transactions updated", module: "Environmental", time: "1 day ago", color: "text-[#1B5E20] bg-emerald-50 border-emerald-100" },
+    { text: "Audit completed", module: "Governance", time: "2 days ago", color: "text-indigo-700 bg-indigo-50 border-indigo-100" },
   ];
 
   return (
-    <div className="space-y-6 font-sans">
+    <div className="space-y-10 font-sans">
       {/* Welcome / Summary Title */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-semibold text-slate-100">EcoSphere Overview</h2>
-          <p className="text-xs text-slate-400 mt-0.5">Real-time enterprise sustainability score and KPI tracking.</p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-1">
+          <h2 className="text-3xl lg:text-4xl font-serif font-bold text-[#1E293B]">Executive ESG Dashboard</h2>
+          <p className="text-base text-slate-500">Real-time indicators across corporate sustainability parameters.</p>
         </div>
-        <div className="text-xs text-slate-400 bg-white/5 border border-white/5 rounded-lg px-3 py-1.5 self-start">
-          Reporting Cycle: <span className="text-emerald-400 font-semibold">Q3 2026</span>
+        <div className="text-sm text-[#1B5E20] font-bold bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-2 self-start shadow-xs">
+          Reporting Period: <span className="font-mono">Q3 2026</span>
         </div>
       </div>
 
-      {/* KPI Cards Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* KPI Cards Row (increased padding to p-8, larger text sizes) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Card 1: Environmental */}
-        <div className="glass-card p-5 rounded-xl border border-white/5 relative overflow-hidden flex items-center justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-emerald-400">
-              <Leaf size={16} />
-              <span className="text-xs font-semibold uppercase tracking-wider">Environmental</span>
+        <div className="glass-card p-8 rounded-2xl border border-[#1B5E20]/10 flex items-center justify-between shadow-xs">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-[#1B5E20]">
+              <Leaf size={18} />
+              <span className="text-sm font-bold uppercase tracking-wider">Environmental</span>
             </div>
-            <p className="text-2xl font-bold text-white">
+            <p className="text-3xl font-extrabold text-[#1E293B] font-mono">
               <CountUp value={84} />/100
             </p>
-            <p className="text-[10px] text-slate-400">Carbon offset settled +4%</p>
+            <p className="text-xs text-slate-500 font-medium">Carbon offsets: +4%</p>
           </div>
-          <ProgressRing score={84} colorClass="stroke-emerald-400" />
+          <ProgressRing score={84} colorClass="stroke-[#1B5E20]" />
         </div>
 
         {/* Card 2: Social */}
-        <div className="glass-card p-5 rounded-xl border border-white/5 relative overflow-hidden flex items-center justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-emerald-400">
-              <Users size={16} />
-              <span className="text-xs font-semibold uppercase tracking-wider">Social</span>
+        <div className="glass-card p-8 rounded-2xl border border-[#1B5E20]/10 flex items-center justify-between shadow-xs">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-[#1565C0]">
+              <Users size={18} />
+              <span className="text-sm font-bold uppercase tracking-wider">Social</span>
             </div>
-            <p className="text-2xl font-bold text-white">
+            <p className="text-3xl font-extrabold text-[#1E293B] font-mono">
               <CountUp value={78} />/100
             </p>
-            <p className="text-[10px] text-slate-400">CSR Participation up 12%</p>
+            <p className="text-xs text-slate-500 font-medium">Volunteer rate: +12%</p>
           </div>
-          <ProgressRing score={78} colorClass="stroke-emerald-500" />
+          <ProgressRing score={78} colorClass="stroke-[#1565C0]" />
         </div>
 
         {/* Card 3: Governance */}
-        <div className="glass-card p-5 rounded-xl border border-white/5 relative overflow-hidden flex items-center justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-emerald-400">
-              <Shield size={16} />
-              <span className="text-xs font-semibold uppercase tracking-wider">Governance</span>
+        <div className="glass-card p-8 rounded-2xl border border-[#1B5E20]/10 flex items-center justify-between shadow-xs">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-indigo-700">
+              <Shield size={18} />
+              <span className="text-sm font-bold uppercase tracking-wider">Governance</span>
             </div>
-            <p className="text-2xl font-bold text-white">
+            <p className="text-3xl font-extrabold text-[#1E293B] font-mono">
               <CountUp value={92} />/100
             </p>
-            <p className="text-[10px] text-slate-400">0 critical compliance breaches</p>
+            <p className="text-xs text-slate-500 font-medium">0 critical breaches</p>
           </div>
-          <ProgressRing score={92} colorClass="stroke-emerald-600" />
+          <ProgressRing score={92} colorClass="stroke-indigo-700" />
         </div>
 
         {/* Card 4: Overall ESG */}
-        <div className="glass-card p-5 rounded-xl border border-white/5 relative overflow-hidden flex items-center justify-between bg-gradient-to-tr from-emerald-950/20 to-transparent">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-teal-400">
-              <Award size={16} />
-              <span className="text-xs font-semibold uppercase tracking-wider">Overall ESG</span>
+        <div className="glass-card p-8 rounded-2xl border border-[#1B5E20]/10 flex items-center justify-between shadow-xs bg-gradient-to-tr from-emerald-50/50 to-transparent">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-teal-800">
+              <Award size={18} />
+              <span className="text-sm font-bold uppercase tracking-wider">Overall ESG</span>
             </div>
-            <p className="text-2xl font-bold text-white">
+            <p className="text-3xl font-extrabold text-[#1E293B] font-mono">
               <CountUp value={85} />/100
             </p>
-            <p className="text-[10px] text-emerald-400">Leaderboard Activity +8%</p>
+            <p className="text-xs text-slate-500 font-medium">Leaderboard up: +8%</p>
           </div>
-          <ProgressRing score={85} colorClass="stroke-teal-400" />
+          <ProgressRing score={85} colorClass="stroke-teal-600" />
         </div>
       </div>
 
-      {/* Main Grid: Charts & Ranked lists */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Trend Area Chart (Left/Center) */}
-        <div className="glass-card p-5 rounded-xl border border-white/5 lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-semibold text-slate-200">Carbon Emissions Trend</h3>
-              <p className="text-[10px] text-slate-500">Scope 1 & Scope 2 emissions over the past 12 months (tCO2e).</p>
-            </div>
+      {/* Main Grid: Charts & Ranked Lists (increased spacing and chart heights) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Trend Area Chart (height expanded to h-96 for breathing room) */}
+        <div className="glass-card p-6 rounded-2xl border border-[#1B5E20]/10 lg:col-span-2 space-y-6 shadow-xs">
+          <div>
+            <h3 className="text-xl font-bold text-[#1E293B]">Carbon Emissions Trend</h3>
+            <p className="text-sm text-slate-500 mt-1">Scope 1 & Scope 2 CO₂ emissions ledger over 12 months (tCO₂e).</p>
           </div>
-          <div className="h-64 w-full">
+          <div className="h-96 w-full pt-4">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
+              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorEmissions" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#1B5E20" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="#1B5E20" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="name" stroke="rgba(255,255,255,0.4)" fontSize={10} />
-                <YAxis stroke="rgba(255,255,255,0.4)" fontSize={10} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
+                <XAxis dataKey="name" stroke="rgba(0,0,0,0.4)" fontSize={11} fontWeight={600} />
+                <YAxis stroke="rgba(0,0,0,0.4)" fontSize={11} fontWeight={600} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "rgba(10,15,12,0.9)",
-                    border: "1px solid rgba(255,255,255,0.1)",
-                    borderRadius: "8px",
-                    color: "#fff",
-                    fontSize: "12px",
+                    backgroundColor: "rgba(255,255,255,0.98)",
+                    border: "1px solid rgba(27,94,32,0.15)",
+                    borderRadius: "12px",
+                    color: "#1E293B",
+                    fontSize: "13px",
+                    boxShadow: "0 10px 25px rgba(0,0,0,0.05)",
                   }}
                 />
                 <Area
                   type="monotone"
                   dataKey="emissions"
-                  stroke="#10b981"
-                  strokeWidth={2}
+                  stroke="#1B5E20"
+                  strokeWidth={3}
                   fillOpacity={1}
                   fill="url(#colorEmissions)"
                 />
@@ -227,20 +223,20 @@ export default function DashboardModule({ onNavigate }: DashboardProps) {
           </div>
         </div>
 
-        {/* Department Rankings (Right) */}
-        <div className="glass-card p-5 rounded-xl border border-white/5 space-y-4 flex flex-col justify-between">
+        {/* Department Rankings */}
+        <div className="glass-card p-6 rounded-2xl border border-[#1B5E20]/10 space-y-6 flex flex-col justify-between shadow-xs">
           <div>
-            <h3 className="text-sm font-semibold text-slate-200">Department ESG Rankings</h3>
-            <p className="text-[10px] text-slate-500">Based on participation, goals, and compliance tracking.</p>
+            <h3 className="text-xl font-bold text-[#1E293B]">Department ESG Rankings</h3>
+            <p className="text-sm text-slate-500 mt-1">XP standings compiled from sustainability participation.</p>
           </div>
-          <div className="space-y-4 flex-grow mt-4">
+          <div className="space-y-5 flex-grow mt-6">
             {deptRankings.map((dept, idx) => (
-              <div key={idx} className="space-y-1">
-                <div className="flex items-center justify-between text-xs font-medium text-slate-300">
+              <div key={idx} className="space-y-1.5">
+                <div className="flex items-center justify-between text-sm font-semibold text-slate-700">
                   <span>{dept.name}</span>
-                  <span className="text-emerald-400 font-semibold">{dept.score} XP</span>
+                  <span className="text-[#1B5E20] font-bold">{dept.score} XP</span>
                 </div>
-                <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden">
+                <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${dept.score}%` }}
@@ -255,18 +251,18 @@ export default function DashboardModule({ onNavigate }: DashboardProps) {
       </div>
 
       {/* Row 3: Recent Activity & Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* Activity Feed */}
-        <div className="glass-card p-5 rounded-xl border border-white/5 space-y-4">
-          <h3 className="text-sm font-semibold text-slate-200">Recent ESG Activity</h3>
-          <div className="divide-y divide-white/5 space-y-3">
+        <div className="glass-card p-6 rounded-2xl border border-[#1B5E20]/10 space-y-5 shadow-xs">
+          <h3 className="text-xl font-bold text-[#1E293B]">Recent ESG Activity</h3>
+          <div className="divide-y divide-slate-100 space-y-4">
             {activities.map((act, idx) => (
-              <div key={idx} className="pt-3 first:pt-0 flex items-start justify-between gap-3 text-xs">
-                <div className="space-y-0.5">
-                  <p className="text-slate-200 font-medium">{act.text}</p>
-                  <span className="text-[10px] text-slate-500">{act.time}</span>
+              <div key={idx} className="pt-4 first:pt-0 flex items-start justify-between gap-4 text-sm">
+                <div className="space-y-1">
+                  <p className="text-[#1E293B] font-bold leading-normal">{act.text}</p>
+                  <span className="text-xs text-slate-400 font-medium">{act.time}</span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] uppercase font-semibold">
+                <span className={`px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold border ${act.color}`}>
                   {act.module}
                 </span>
               </div>
@@ -275,40 +271,40 @@ export default function DashboardModule({ onNavigate }: DashboardProps) {
         </div>
 
         {/* Quick Actions Card */}
-        <div className="glass-card p-5 rounded-xl border border-white/5 space-y-4 flex flex-col justify-between">
+        <div className="glass-card p-6 rounded-2xl border border-[#1B5E20]/10 space-y-5 flex flex-col justify-between shadow-xs">
           <div>
-            <h3 className="text-sm font-semibold text-slate-200">ESG Quick Actions</h3>
-            <p className="text-[10px] text-slate-500">Direct shortcuts to critical dashboard workflows.</p>
+            <h3 className="text-xl font-bold text-[#1E293B]">ESG Quick Actions</h3>
+            <p className="text-sm text-slate-500 mt-1">Immediate triggers routing to specific compliance dashboards.</p>
           </div>
-          <div className="grid grid-cols-1 gap-2.5 mt-4">
+          <div className="grid grid-cols-1 gap-3 mt-6">
             <button
               onClick={() => onNavigate("carbon-transactions")}
-              className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-emerald-950/20 hover:bg-emerald-900/30 border border-emerald-500/10 hover:border-emerald-500/30 text-emerald-300 font-medium text-xs transition-all duration-300 group"
+              className="w-full flex items-center justify-between px-5 py-4 rounded-xl bg-emerald-50 hover:bg-[#1B5E20]/10 border border-emerald-100 text-[#1B5E20] font-bold text-sm transition-all duration-300 group shadow-xs"
             >
               <span className="flex items-center gap-2">
-                <Zap size={14} className="text-emerald-400" /> Log Carbon Data
+                <Zap size={16} /> Log Carbon Transactions
               </span>
-              <ArrowRight size={14} className="opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+              <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform text-[#1B5E20]" />
             </button>
 
             <button
               onClick={() => onNavigate("challenges")}
-              className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-emerald-950/20 hover:bg-emerald-900/30 border border-emerald-500/10 hover:border-emerald-500/30 text-emerald-300 font-medium text-xs transition-all duration-300 group"
+              className="w-full flex items-center justify-between px-5 py-4 rounded-xl bg-emerald-50 hover:bg-[#1B5E20]/10 border border-emerald-100 text-[#1B5E20] font-bold text-sm transition-all duration-300 group shadow-xs"
             >
               <span className="flex items-center gap-2">
-                <Award size={14} className="text-emerald-400" /> Start Green Challenge
+                <Award size={16} /> Join Green Challenges
               </span>
-              <ArrowRight size={14} className="opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+              <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform text-[#1B5E20]" />
             </button>
 
             <button
               onClick={() => onNavigate("report-esg-summary")}
-              className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-emerald-950/20 hover:bg-emerald-900/30 border border-emerald-500/10 hover:border-emerald-500/30 text-emerald-300 font-medium text-xs transition-all duration-300 group"
+              className="w-full flex items-center justify-between px-5 py-4 rounded-xl bg-emerald-50 hover:bg-[#1B5E20]/10 border border-emerald-100 text-[#1B5E20] font-bold text-sm transition-all duration-300 group shadow-xs"
             >
               <span className="flex items-center gap-2">
-                <Calendar size={14} className="text-emerald-400" /> View ESG Summary Report
+                <Calendar size={16} /> Compile ESG Summaries
               </span>
-              <ArrowRight size={14} className="opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+              <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform text-[#1B5E20]" />
             </button>
           </div>
         </div>

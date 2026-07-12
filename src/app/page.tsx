@@ -28,62 +28,53 @@ export default function Home() {
         return <DashboardModule onNavigate={setActiveView} />;
 
       // Environmental
+      case "environmental":
       case "emission-factors":
-        return <EnvironmentalModule initialTab="factors" />;
       case "product-esg-profiles":
-        return <EnvironmentalModule initialTab="profiles" />;
       case "carbon-transactions":
-        return <EnvironmentalModule initialTab="transactions" />;
       case "environmental-goals":
-        return <EnvironmentalModule initialTab="goals" />;
+        return <EnvironmentalModule initialView={activeView} onNavigate={setActiveView} />;
 
       // Social
+      case "social":
       case "csr-activities":
-        return <SocialModule initialTab="csr" />;
       case "employee-participation":
-        return <SocialModule initialTab="participation" />;
       case "diversity-dashboard":
-        return <SocialModule initialTab="diversity" />;
+        return <SocialModule initialView={activeView} onNavigate={setActiveView} />;
 
       // Governance
+      case "governance":
       case "governance-policies":
-        return <GovernanceModule initialTab="policies" />;
       case "policy-acknowledgements":
-        return <GovernanceModule initialTab="acknowledgements" />;
       case "audits":
-        return <GovernanceModule initialTab="audits" />;
       case "compliance-issues":
-        return <GovernanceModule initialTab="compliance" />;
+        return <GovernanceModule initialView={activeView} onNavigate={setActiveView} />;
 
       // Gamification
+      case "gamification":
       case "challenges":
-        return <GamificationModule initialTab="challenges" />;
       case "challenge-participation":
-        return <GamificationModule initialTab="participation" />;
       case "badges":
-        return <GamificationModule initialTab="badges" />;
       case "rewards":
-        return <GamificationModule initialTab="rewards" />;
       case "leaderboard":
-        return <GamificationModule initialTab="leaderboard" />;
+        return <GamificationModule initialView={activeView} onNavigate={setActiveView} />;
 
       // Reports
+      case "reports":
       case "report-environmental":
       case "report-social":
       case "report-governance":
       case "report-esg-summary":
       case "report-custom-builder":
-        return <ReportsModule />;
+        return <ReportsModule initialView={activeView} onNavigate={setActiveView} />;
 
       // Settings
+      case "settings":
       case "settings-departments":
-        return <SettingsModule initialTab="depts" />;
       case "settings-esg-categories":
-        return <SettingsModule initialTab="categories" />;
       case "settings-esg-config":
-        return <SettingsModule initialTab="config" />;
       case "settings-notifications":
-        return <SettingsModule initialTab="notifications" />;
+        return <SettingsModule initialView={activeView} onNavigate={setActiveView} />;
 
       default:
         return <DashboardModule onNavigate={setActiveView} />;
@@ -144,8 +135,8 @@ export default function Home() {
 
       {/* Global visual transition blocker */}
       {isTransitioning && (
-        <div className="fixed inset-0 z-[999999] bg-[#040705]/65 backdrop-blur-md flex items-center justify-center transition-all duration-300">
-          <Loader2 className="animate-spin text-emerald-400" size={24} />
+        <div className="fixed inset-0 z-[999999] bg-[#FAFCFA]/65 backdrop-blur-md flex items-center justify-center transition-all duration-300">
+          <Loader2 className="animate-spin text-[#1B5E20]" size={24} />
         </div>
       )}
     </>
