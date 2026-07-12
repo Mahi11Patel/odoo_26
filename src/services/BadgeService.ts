@@ -102,7 +102,6 @@ export class BadgeService {
             badgeId,
             earnedAt: new Date(),
           })),
-          skipDuplicates: true,
         });
       }
     } catch (error) {

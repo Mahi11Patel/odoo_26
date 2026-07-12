@@ -62,8 +62,32 @@ export default function GovernanceModule({ initialView = "governance" }: Governa
     else if (initialView === "compliance-issues") setActiveTab("compliance");
   }, [initialView]);
 
-  const handleExport = () => {
-    alert(`Exporting ${activeTab} data as CSV...`);
+  const handleExport = async () => {
+    try {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+      const response = await fetch(`${API_URL}/api/governance/audits/export?format=csv`, {
+        headers: {
+          "Authorization": `Bearer ${localStorage.getItem("ecosphere_token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to export data");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `governance_audits_${new Date().getTime()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error(error);
+      alert("Failed to export governance audits. Please check if the backend is running.");
+    }
   };
 
   const handleCreateAudit = async (e: React.FormEvent) => {

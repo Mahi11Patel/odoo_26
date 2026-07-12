@@ -35,8 +35,46 @@ export default function ReportsModule({ initialView = "reports" }: ReportsModule
     else if (initialView.startsWith("report-")) setActiveTab("standard");
   }, [initialView]);
 
-  const handleGenerateStandard = (title: string) => {
-    alert(`Generating standard ${title}. Your download will start shortly...`);
+  const handleGenerateStandard = async (title: string) => {
+    try {
+      let moduleFilterVal = null;
+      if (title.includes("Environmental")) moduleFilterVal = "Environmental";
+      else if (title.includes("Social")) moduleFilterVal = "Social";
+      else if (title.includes("Governance")) moduleFilterVal = "Governance";
+
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+      
+      const response = await fetch(`${API_URL}/api/reports/custom/export?format=pdf`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem("ecosphere_token")}`,
+        },
+        body: JSON.stringify({
+          dateRange: null,
+          department: null,
+          module: moduleFilterVal,
+          category: null,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to export standard report");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${title.toLowerCase().replace(/\s+/g, "_")}_${new Date().getTime()}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error(error);
+      alert(`Failed to generate standard ${title}. Please check if the backend server is running.`);
+    }
   };
 
   const handleRunReport = (e: React.FormEvent) => {
@@ -50,8 +88,40 @@ export default function ReportsModule({ initialView = "reports" }: ReportsModule
     }, 1200);
   };
 
-  const handleExport = (format: "PDF" | "Excel" | "CSV") => {
-    alert(`Exporting generated report as ${format} format...`);
+  const handleExport = async (format: "PDF" | "Excel" | "CSV") => {
+    try {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+      const response = await fetch(`${API_URL}/api/reports/custom/export?format=${format.toLowerCase()}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem("ecosphere_token")}`,
+        },
+        body: JSON.stringify({
+          dateRange: startDate && endDate ? { start: startDate, end: endDate } : null,
+          department: dept === "all" ? null : dept,
+          module: moduleFilter === "all" ? null : moduleFilter,
+          category: category === "all" ? null : category,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to export custom report");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `custom_report_${new Date().getTime()}.${format === "Excel" ? "xlsx" : format.toLowerCase()}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error(error);
+      alert("Failed to export report. Please ensure the backend server is running.");
+    }
   };
 
   return (

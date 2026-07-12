@@ -18,16 +18,24 @@ export class ExportService {
         doc.fontSize(10).text(`Exported on: ${new Date().toLocaleString()}`, { align: "right" });
         doc.moveDown(2);
 
-        // Simple PDF Table formatting
-        const pageWidth = 540; // 600 - 60 (margins)
-        const colWidth = pageWidth / headers.length;
+        // Explicit column widths matching custom report layout
+        const colWidths = [70, 160, 100, 100, 55, 55];
+        const getColX = (index: number): number => {
+          let x = 30;
+          for (let i = 0; i < index; i++) {
+            x += colWidths[i] || 90;
+          }
+          return x;
+        };
+
         let startY = doc.y;
 
         // Draw Headers
-        doc.font("Helvetica-Bold").fontSize(10).fillColor("#1e293b"); // Slate 800
+        doc.font("Helvetica-Bold").fontSize(9).fillColor("#1e293b"); // Slate 800
         headers.forEach((header, index) => {
-          doc.text(header, 30 + index * colWidth, startY, {
-            width: colWidth - 10,
+          const colWidth = colWidths[index] || 90;
+          doc.text(header, getColX(index), startY, {
+            width: colWidth - 8,
           });
         });
         doc.font("Helvetica");
@@ -37,34 +45,58 @@ export class ExportService {
         doc.moveDown(0.5);
 
         // Draw Rows
-        doc.fillColor("#475569"); // Slate 600
+        doc.fillColor("#475569").fontSize(8); // Slate 600
         rows.forEach((row) => {
           startY = doc.y;
+
+          // Calculate height of the tallest cell in this row
+          let maxCellHeight = 12;
+          row.forEach((cell, index) => {
+            const text = cell === null || cell === undefined ? "" : String(cell);
+            const colWidth = colWidths[index] || 90;
+            const cellHeight = doc.heightOfString(text, { width: colWidth - 8 });
+            if (cellHeight > maxCellHeight) {
+              maxCellHeight = cellHeight;
+            }
+          });
+
           // Check page break
-          if (startY > 720) {
+          if (startY + maxCellHeight > 740) {
             doc.addPage();
             startY = doc.y;
+            
             // Redraw headers on new page
-            doc.font("Helvetica-Bold");
+            doc.font("Helvetica-Bold").fontSize(9).fillColor("#1e293b");
             headers.forEach((header, index) => {
-              doc.text(header, 30 + index * colWidth, startY, {
-                width: colWidth - 10,
+              const colWidth = colWidths[index] || 90;
+              doc.text(header, getColX(index), startY, {
+                width: colWidth - 8,
               });
             });
             doc.font("Helvetica");
+            
             doc.moveDown(0.5);
             doc.moveTo(30, doc.y).lineTo(570, doc.y).strokeColor("#cbd5e1").stroke();
             doc.moveDown(0.5);
             startY = doc.y;
+            doc.fontSize(8).fillColor("#475569");
           }
 
+          // Draw the cells of the current row
           row.forEach((cell, index) => {
             const text = cell === null || cell === undefined ? "" : String(cell);
-            doc.text(text, 30 + index * colWidth, startY, {
-              width: colWidth - 10,
+            const colWidth = colWidths[index] || 90;
+            doc.text(text, getColX(index), startY, {
+              width: colWidth - 8,
             });
           });
-          doc.moveDown(1);
+
+          // Set doc.y below the tallest cell in the row + padding
+          doc.y = startY + maxCellHeight + 6;
+
+          // Draw row separator line
+          doc.moveTo(30, doc.y).lineTo(570, doc.y).strokeColor("#f1f5f9").stroke();
+          doc.y += 4;
         });
 
         doc.end();
