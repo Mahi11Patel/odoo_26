@@ -46,7 +46,8 @@ export async function authMiddleware(req: Request, res: Response, next: NextFunc
     const decoded = verifyAccessToken(token);
     (req as AuthenticatedRequest).user = decoded;
     next();
-  } catch {
+  } catch (err) {
+    console.error("Token verification failed:", err);
     return res.status(401).json({
       error: {
         code: "UNAUTHORIZED",

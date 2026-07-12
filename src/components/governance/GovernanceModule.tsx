@@ -626,87 +626,91 @@ export default function GovernanceModule({ initialView = "governance" }: Governa
 
       {/* Policy Reader Modal */}
       <Modal
-        isOpen={showPolicyModal}
+        isOpen={showPolicyModal && selectedPolicy !== null}
         onClose={() => {
           setShowPolicyModal(false);
           setSelectedPolicy(null);
         }}
         maxWidth="max-w-[700px]"
       >
-        <ModalHeader
-          title={selectedPolicy?.title || "Policy Document"}
-          subtitle={`Version ${selectedPolicy?.version || "1.0"} • Published ${selectedPolicy?.publishedDate}`}
-          onClose={() => {
-            setShowPolicyModal(false);
-            setSelectedPolicy(null);
-          }}
-        />
-
-        <div className="flex-grow overflow-y-auto p-6 font-sans text-[#1E293B] space-y-4 max-h-[60vh]">
-          <div className="p-4 rounded-lg bg-emerald-50/50 border border-emerald-100/50 text-[#1B5E20] text-sm">
-            <span className="font-bold">Scope / Summary:</span> {selectedPolicy?.description}
-          </div>
-
-          <div className="prose prose-slate text-sm leading-relaxed space-y-3.5">
-            <h5 className="font-bold text-slate-800 text-base">1. Objective & Scope</h5>
-            <p>
-              This policy defines the core principles, responsibilities, and operating procedures of EcoSphere ESG compliance framework.
-              All department members, staff, and external partners are expected to read, understand, and strictly follow the guidelines detailed herein.
-            </p>
-            
-            <h5 className="font-bold text-slate-800 text-base">2. Standard Operating Procedures</h5>
-            <p>
-              Management shall continuously review energy resource consumption, materials efficiency, and workplace diversity matrices.
-              Any deviations or non-compliance incidents must be recorded and submitted to the ESG auditing committee within 48 hours.
-            </p>
-
-            <h5 className="font-bold text-slate-800 text-base">3. Verification & Compliance</h5>
-            <p>
-              Compliance checks are executed bi-annually. Department heads are responsible for ensuring that all personnel complete their required policy reviews and digital signatures.
-            </p>
-          </div>
-        </div>
-
-        <div className="p-6 border-t border-slate-100 flex items-center justify-between bg-slate-50/50">
-          <div>
-            {selectedPolicy?.status === "Acknowledged" ? (
-              <div className="flex items-center gap-2 text-emerald-600 text-sm font-semibold">
-                <CheckCircle2 size={16} />
-                <span>You have acknowledged this policy.</span>
-              </div>
-            ) : (
-              <span className="text-xs text-slate-500 font-medium">Please review and click acknowledge.</span>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
+        {selectedPolicy && (
+          <>
+            <ModalHeader
+              title={selectedPolicy.title || "Policy Document"}
+              subtitle={`Version ${selectedPolicy.version || "1.0"} • Published ${selectedPolicy.publishedDate}`}
+              onClose={() => {
                 setShowPolicyModal(false);
                 setSelectedPolicy(null);
               }}
-              className="px-4 py-2 border border-slate-200 hover:bg-slate-50 rounded-lg text-sm font-semibold text-slate-600 transition-colors"
-            >
-              Close
-            </button>
-            {selectedPolicy?.status !== "Acknowledged" && (
-              <button
-                onClick={() => selectedPolicy && handleAcknowledgePolicy(selectedPolicy.id)}
-                disabled={acknowledging}
-                className="flex items-center gap-1.5 px-4 py-2 bg-[#4F46E5] hover:bg-[#4338CA] disabled:bg-slate-300 text-white rounded-lg text-sm font-semibold shadow-sm transition-colors"
-              >
-                {acknowledging ? (
-                  <>
-                    <Loader2 size={14} className="animate-spin" /> Acknowledging...
-                  </>
+            />
+
+            <div className="flex-grow overflow-y-auto p-6 font-sans text-[#1E293B] space-y-4 max-h-[60vh]">
+              <div className="p-4 rounded-lg bg-emerald-50/50 border border-emerald-100/50 text-[#1B5E20] text-sm">
+                <span className="font-bold">Scope / Summary:</span> {selectedPolicy.description || "No description provided."}
+              </div>
+
+              <div className="prose prose-slate text-sm leading-relaxed space-y-3.5">
+                <h5 className="font-bold text-slate-800 text-base">1. Objective & Scope</h5>
+                <p>
+                  This policy defines the core principles, responsibilities, and operating procedures of EcoSphere ESG compliance framework.
+                  All department members, staff, and external partners are expected to read, understand, and strictly follow the guidelines detailed herein.
+                </p>
+                
+                <h5 className="font-bold text-slate-800 text-base">2. Standard Operating Procedures</h5>
+                <p>
+                  Management shall continuously review energy resource consumption, materials efficiency, and workplace diversity matrices.
+                  Any deviations or non-compliance incidents must be recorded and submitted to the ESG auditing committee within 48 hours.
+                </p>
+
+                <h5 className="font-bold text-slate-800 text-base">3. Verification & Compliance</h5>
+                <p>
+                  Compliance checks are executed bi-annually. Department heads are responsible for ensuring that all personnel complete their required policy reviews and digital signatures.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-6 border-t border-slate-100 flex items-center justify-between bg-slate-50/50">
+              <div>
+                {selectedPolicy.status === "Acknowledged" ? (
+                  <div className="flex items-center gap-2 text-emerald-600 text-sm font-semibold">
+                    <CheckCircle2 size={16} />
+                    <span>You have acknowledged this policy.</span>
+                  </div>
                 ) : (
-                  <>
-                    <ShieldCheck size={16} /> Acknowledge Policy
-                  </>
+                  <span className="text-xs text-slate-500 font-medium">Please review and click acknowledge.</span>
                 )}
-              </button>
-            )}
-          </div>
-        </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    setShowPolicyModal(false);
+                    setSelectedPolicy(null);
+                  }}
+                  className="px-4 py-2 border border-slate-200 hover:bg-slate-50 rounded-lg text-sm font-semibold text-slate-600 transition-colors"
+                >
+                  Close
+                </button>
+                {selectedPolicy.status !== "Acknowledged" && (
+                  <button
+                    onClick={() => handleAcknowledgePolicy(selectedPolicy.id)}
+                    disabled={acknowledging}
+                    className="flex items-center gap-1.5 px-4 py-2 bg-[#4F46E5] hover:bg-[#4338CA] disabled:bg-slate-300 text-white rounded-lg text-sm font-semibold shadow-sm transition-colors"
+                  >
+                    {acknowledging ? (
+                      <>
+                        <Loader2 size={14} className="animate-spin" /> Acknowledging...
+                      </>
+                    ) : (
+                      <>
+                        <ShieldCheck size={16} /> Acknowledge Policy
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+            </div>
+          </>
+        )}
       </Modal>
     </div>
   );
