@@ -1,0 +1,263 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Department {
+  id                 String   @id @default(uuid())
+  name               String
+  code               String   @unique
+  headUserId         String?
+  headUser           User?    @relation("DepartmentHead", fields: [headUserId], references: [id], onDelete: SetNull)
+  parentDepartmentId String?
+  parentDepartment   Department? @relation("DepartmentSelf", fields: [parentDepartmentId], references: [id], onDelete: Cascade)
+  childDepartments   Department[] @relation("DepartmentSelf")
+  employeeCount      Int      @default(0)
+  status             String   @default("Active") // Active, Inactive
+
+  users              User[]   @relation("DepartmentMembers")
+  environmentalGoals EnvironmentalGoal[]
+  productProfiles    ProductESGProfile[]
+  carbonTransactions CarbonTransaction[]
+  diversityMetrics   DiversityMetric[]
+  policies           Policy[]
+  audits             Audit[]
+  complianceIssues   ComplianceIssue[]
+}
+
+model User {
+  id                     String   @id @default(uuid())
+  name                   String
+  email                  String   @unique
+  passwordHash           String
+  role                   String   // Admin, Department Head, Auditor, Employee
+  departmentId           String?
+  department             Department? @relation("DepartmentMembers", fields: [departmentId], references: [id], onDelete: SetNull)
+  xpTotal                Int      @default(0)
+  createdAt              DateTime @default(now())
+
+  headOfDepartments      Department[] @relation("DepartmentHead")
+  createdTransactions    CarbonTransaction[] @relation("TransactionCreator")
+  csrParticipations      CSRActivityParticipation[]
+  employeeParticipations EmployeeParticipation[] @relation("UserParticipation")
+  reviewedParticipations EmployeeParticipation[] @relation("ReviewerParticipation")
+  policyAcknowledgements PolicyAcknowledgement[]
+  auditsAudited          Audit[] @relation("AuditorRelation")
+  challengeParticipations ChallengeParticipation[]
+  badges                 UserBadge[]
+}
+
+model ESGCategory {
+  id          String   @id @default(uuid())
+  name        String
+  module      String   // Environmental, Social, Governance
+  description String?
+}
+
+model EmissionFactor {
+  id                 String   @id @default(uuid())
+  name               String
+  category           String
+  unit               String
+  co2eFactor         Float
+  source             String?
+  effectiveDate      DateTime?
+  carbonTransactions CarbonTransaction[]
+}
+
+model ProductESGProfile {
+  id              String   @id @default(uuid())
+  productName     String
+  sku             String   @unique
+  departmentId    String?
+  department      Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  carbonFootprint Float
+  notes           String?
+}
+
+model CarbonTransaction {
+  id                  String   @id @default(uuid())
+  departmentId        String
+  department          Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  emissionFactorId    String?
+  emissionFactor      EmissionFactor? @relation(fields: [emissionFactorId], references: [id], onDelete: SetNull)
+  activityDescription String
+  quantity            Float
+  co2eCalculated      Float
+  date                DateTime
+  createdBy           String
+  creator             User     @relation("TransactionCreator", fields: [createdBy], references: [id], onDelete: Cascade)
+}
+
+model EnvironmentalGoal {
+  id              String   @id @default(uuid())
+  name            String
+  departmentId    String
+  department      Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  targetCO2       Float
+  currentCO2      Float
+  progressPercent Float    @default(0)
+  deadline        DateTime
+  status          String   // Active, On Track, Completed
+}
+
+model CSRActivity {
+  id                   String   @id @default(uuid())
+  title                String
+  description          String
+  type                 String   // Tree Plantation, Blood Donation, Beach Cleanup, ESG Workshop
+  date                 DateTime
+  employeesJoinedCount Int      @default(0)
+  participations       CSRActivityParticipation[]
+}
+
+model CSRActivityParticipation {
+  id            String   @id @default(uuid())
+  csrActivityId String
+  csrActivity   CSRActivity @relation(fields: [csrActivityId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt      DateTime @default(now())
+
+  @@unique([csrActivityId, userId])
+}
+
+model EmployeeParticipation {
+  id                    String   @id @default(uuid())
+  userId                String
+  user                  User     @relation("UserParticipation", fields: [userId], references: [id], onDelete: Cascade)
+  activityOrChallengeId String   // ID of CSRActivity or Challenge
+  activityType          String   // CSR, Challenge
+  proofUrl              String?
+  points                Int
+  approvalStatus        String   @default("Pending") // Pending, Approved, Rejected
+  reviewedBy            String?
+  reviewer              User?    @relation("ReviewerParticipation", fields: [reviewedBy], references: [id], onDelete: SetNull)
+  reviewedAt            DateTime?
+}
+
+model DiversityMetric {
+  id           String   @id @default(uuid())
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  metricType   String   // Gender, Ethnicity, AgeGroup
+  value        Json     // Aggregated data: { label: string, value: number }[]
+  period       String
+}
+
+model Policy {
+  id               String   @id @default(uuid())
+  title            String
+  description      String
+  departmentId     String?
+  department       Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  version          String
+  publishedAt      DateTime @default(now())
+  acknowledgements PolicyAcknowledgement[]
+}
+
+model PolicyAcknowledgement {
+  id             String   @id @default(uuid())
+  policyId       String
+  policy         Policy   @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  acknowledgedAt DateTime @default(now())
+
+  @@unique([policyId, userId])
+}
+
+model Audit {
+  id             String   @id @default(uuid())
+  title          String
+  departmentId   String
+  department     Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  auditorUserId  String
+  auditor        User     @relation("AuditorRelation", fields: [auditorUserId], references: [id], onDelete: Cascade)
+  date           DateTime
+  findings       String
+  status         String   // Completed, Under Review
+}
+
+model ComplianceIssue {
+  id           String   @id @default(uuid())
+  title        String
+  severity     String   // High, Medium (or Low)
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  status       String   // Open, Resolved
+  reportedAt   DateTime @default(now())
+  resolvedAt   DateTime?
+}
+
+model Challenge {
+  id             String   @id @default(uuid())
+  title          String
+  description    String
+  xp             Int
+  difficulty     String   // Easy, Medium, Hard
+  deadline       DateTime
+  status         String   // Draft, Active, Under Review, Completed, Archived
+  participations ChallengeParticipation[]
+}
+
+model ChallengeParticipation {
+  id            String   @id @default(uuid())
+  challengeId   String
+  challenge     Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt      DateTime @default(now())
+  status        String   // Joined, Completed
+  proofUrl      String?
+  pointsAwarded Int      @default(0)
+
+  @@unique([challengeId, userId])
+}
+
+model Badge {
+  id          String   @id @default(uuid())
+  name        String   // Green Explorer, Carbon Saver, Sustainability Champion, Earth Hero
+  description String
+  iconKey     String
+  criteria    String   // JSON string of conditions
+  userBadges  UserBadge[]
+}
+
+model UserBadge {
+  id       String   @id @default(uuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badgeId  String
+  badge    Badge    @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+  earnedAt DateTime @default(now())
+
+  @@unique([userId, badgeId])
+}
+
+model Reward {
+  id          String   @id @default(uuid())
+  name        String
+  description String
+  xpCost      Int
+  stock       Int
+}
+
+model NotificationSetting {
+  id                            String   @id @default(uuid())
+  userId                        String?  @unique
+  enableAutoEmissionCalculation Boolean  @default(true)
+  requireEvidenceForCSR         Boolean  @default(true)
+  autoAwardBadges               Boolean  @default(true)
+  emailAlertsForComplianceIssues Boolean  @default(true)
+}
+
+model ESGConfiguration {
+  id    String @id @default(uuid())
+  key   String @unique
+  value Json
+}
