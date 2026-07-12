@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { Challenge, Badge, LeaderboardEntry } from "@/lib/mockData";
-import { Plus, Award, Calendar, Zap, Compass, ZapOff, Globe, Trophy, X, Loader2, Sparkles, ShoppingBag, ArrowRight } from "lucide-react";
-import { FloatingInput, CustomSelect } from "../FormComponents";
+import { Plus, Award, Calendar, Zap, Compass, ZapOff, Globe, Trophy, Loader2, Sparkles, ShoppingBag, ArrowRight } from "lucide-react";
+import { FloatingInput, CustomSelect, Modal, ModalHeader, ModalFooter, PremiumDatePicker, PremiumTextArea } from "../FormComponents";
 
 interface GamificationModuleProps {
   initialView?: string;
@@ -528,95 +528,74 @@ export default function GamificationModule({ initialView = "gamification" }: Gam
         </div>
       )}
 
-      {/* New Challenge Drawer */}
-      {showDrawer && (
-        <>
-          <div
-            onClick={() => setShowDrawer(false)}
-            className="fixed inset-0 bg-black/45 backdrop-blur-xs z-40"
-          />
-          <div className="fixed top-0 right-0 h-screen w-full max-w-md bg-white border-l border-[#1B5E20]/15 z-50 p-6 flex flex-col justify-between shadow-2xl animate-slide-in">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                <h3 className="text-xl font-bold text-[#1E293B]">Create Sustainability Challenge</h3>
-                <button
-                  onClick={() => setShowDrawer(false)}
-                  className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors"
-                >
-                  <X size={20} />
-                </button>
-              </div>
+      {/* New Challenge Centered Modal */}
+      <Modal
+        isOpen={showDrawer}
+        onClose={() => setShowDrawer(false)}
+        maxWidth="max-w-[800px]"
+      >
+        <ModalHeader
+          title="Create Sustainability Challenge"
+          subtitle="Define goals, assign experience points rewards, and publish sprints."
+          onClose={() => setShowDrawer(false)}
+        />
 
-              <form id="chall-form" onSubmit={handleCreateChallenge} className="space-y-4">
-                <FloatingInput
-                  label="Challenge Title"
-                  type="text"
-                  value={challName}
-                  onChange={(e) => setChallName(e.target.value)}
-                  required
-                />
-
-                <div className="space-y-1 font-sans">
-                  <label className="block text-xs font-semibold text-emerald-600 pl-1">Description / Rules</label>
-                  <textarea
-                    rows={4}
-                    value={challDesc}
-                    onChange={(e) => setChallDesc(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 focus:border-teal-700 text-sm text-slate-800 outline-none transition-all duration-300"
-                    placeholder="Enter what employees need to accomplish..."
-                    required
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <FloatingInput
-                    label="Reward (XP)"
-                    type="number"
-                    value={challXp}
-                    onChange={(e) => setChallXp(e.target.value)}
-                    required
-                  />
-                  <CustomSelect
-                    label="Difficulty"
-                    value={challDiff}
-                    onChange={(e) => setChallDiff(e.target.value as "Easy" | "Medium" | "Hard")}
-                    options={[
-                      { value: "Easy", label: "Easy" },
-                      { value: "Medium", label: "Medium" },
-                      { value: "Hard", label: "Hard" },
-                    ]}
-                  />
-                </div>
-
-                <FloatingInput
-                  label="Challenge Deadline"
-                  type="date"
-                  value={challDeadline}
-                  onChange={(e) => setChallDeadline(e.target.value)}
-                  required
-                />
-              </form>
+        <div className="flex-grow overflow-y-auto p-8">
+          <form id="chall-form" onSubmit={handleCreateChallenge} className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+            <div className="md:col-span-2">
+              <FloatingInput
+                label="Challenge Title"
+                type="text"
+                value={challName}
+                onChange={(e) => setChallName(e.target.value)}
+                required
+              />
             </div>
 
-            <div className="border-t border-slate-100 pt-4 flex gap-3">
-              <button
-                type="button"
-                onClick={() => setShowDrawer(false)}
-                className="flex-1 py-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold text-sm transition-all"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                form="chall-form"
-                className="flex-1 py-3 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold text-sm shadow-sm transition-all"
-              >
-                Launch Challenge
-              </button>
+            <div className="md:col-span-2">
+              <PremiumTextArea
+                label="Description / Rules"
+                value={challDesc}
+                onChange={(e) => setChallDesc(e.target.value)}
+                placeholder="Enter what employees need to accomplish..."
+                rows={3}
+                required
+              />
             </div>
-          </div>
-        </>
-      )}
+
+            <FloatingInput
+              label="Reward (XP)"
+              type="number"
+              value={challXp}
+              onChange={(e) => setChallXp(e.target.value)}
+              required
+            />
+
+            <CustomSelect
+              label="Difficulty"
+              value={challDiff}
+              onChange={(e) => setChallDiff(e.target.value as "Easy" | "Medium" | "Hard")}
+              options={[
+                { value: "Easy", label: "Easy" },
+                { value: "Medium", label: "Medium" },
+                { value: "Hard", label: "Hard" },
+              ]}
+            />
+
+            <PremiumDatePicker
+              label="Challenge Deadline"
+              value={challDeadline}
+              onChange={(dateStr) => setChallDeadline(dateStr)}
+            />
+          </form>
+        </div>
+
+        <ModalFooter
+          onCancel={() => setShowDrawer(false)}
+          submitText="Launch Challenge"
+          formId="chall-form"
+        />
+      </Modal>
     </div>
   );
 }

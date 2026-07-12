@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { Audit, ComplianceIssue, Policy, PolicyAcknowledgment } from "@/lib/mockData";
-import { Plus, Download, X, Eye, FileText, CheckCircle2, Loader2, ShieldCheck, FileCheck, ArrowRight } from "lucide-react";
-import { FloatingInput, CustomSelect } from "../FormComponents";
+import { Plus, Download, Eye, FileText, CheckCircle2, Loader2, ShieldCheck, FileCheck, ArrowRight } from "lucide-react";
+import { FloatingInput, CustomSelect, Modal, ModalHeader, ModalFooter, PremiumDatePicker, PremiumTextArea } from "../FormComponents";
 
 interface GovernanceModuleProps {
   initialView?: string;
@@ -518,105 +518,83 @@ export default function GovernanceModule({ initialView = "governance" }: Governa
         </div>
       )}
 
-      {/* New Audit Drawer */}
-      {showDrawer && (
-        <>
-          <div
-            onClick={() => setShowDrawer(false)}
-            className="fixed inset-0 bg-black/45 backdrop-blur-xs z-40"
-          />
-          <div className="fixed top-0 right-0 h-screen w-full max-w-md bg-white border-l border-[#1B5E20]/15 z-50 p-6 flex flex-col justify-between shadow-2xl animate-slide-in">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                <h3 className="text-xl font-bold text-[#1E293B]">Schedule Governance Audit</h3>
-                <button
-                  onClick={() => setShowDrawer(false)}
-                  className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors"
-                >
-                  <X size={20} />
-                </button>
-              </div>
+      {/* New Audit Centered Modal */}
+      <Modal
+        isOpen={showDrawer}
+        onClose={() => setShowDrawer(false)}
+        maxWidth="max-w-[800px]"
+      >
+        <ModalHeader
+          title="Schedule Governance Audit"
+          subtitle="Record compliance check sessions and external firm logs."
+          onClose={() => setShowDrawer(false)}
+        />
 
-              <form id="audit-form" onSubmit={handleCreateAudit} className="space-y-4">
-                <FloatingInput
-                  label="Audit Title"
-                  type="text"
-                  value={auditTitle}
-                  onChange={(e) => setAuditTitle(e.target.value)}
-                  required
-                />
+        <div className="flex-grow overflow-y-auto p-8">
+          <form id="audit-form" onSubmit={handleCreateAudit} className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+            <FloatingInput
+              label="Audit Title"
+              type="text"
+              value={auditTitle}
+              onChange={(e) => setAuditTitle(e.target.value)}
+              required
+            />
 
-                <CustomSelect
-                  label="Department under Audit"
-                  value={auditDept}
-                  onChange={(e) => setAuditDept(e.target.value)}
-                  options={[
-                    { value: "Operations", label: "Operations" },
-                    { value: "Logistics", label: "Logistics" },
-                    { value: "IT Infrastructure", label: "IT Infrastructure" },
-                    { value: "Human Resources", label: "Human Resources" },
-                  ]}
-                />
+            <CustomSelect
+              label="Department under Audit"
+              value={auditDept}
+              onChange={(e) => setAuditDept(e.target.value)}
+              options={[
+                { value: "Operations", label: "Operations" },
+                { value: "Logistics", label: "Logistics" },
+                { value: "IT Infrastructure", label: "IT Infrastructure" },
+                { value: "Human Resources", label: "Human Resources" },
+              ]}
+            />
 
-                <FloatingInput
-                  label="Lead Auditor / Firm Name"
-                  type="text"
-                  value={auditAuditor}
-                  onChange={(e) => setAuditAuditor(e.target.value)}
-                  required
-                />
+            <FloatingInput
+              label="Lead Auditor / Firm Name"
+              type="text"
+              value={auditAuditor}
+              onChange={(e) => setAuditAuditor(e.target.value)}
+              required
+            />
 
-                <FloatingInput
-                  label="Scheduled Date"
-                  type="date"
-                  value={auditDate}
-                  onChange={(e) => setAuditDate(e.target.value)}
-                  required
-                />
+            <PremiumDatePicker
+              label="Scheduled Date"
+              value={auditDate}
+              onChange={(dateStr) => setAuditDate(dateStr)}
+            />
 
-                <div className="space-y-1 font-sans">
-                  <label className="block text-xs font-semibold text-emerald-600 pl-1">Scope & Findings Description</label>
-                  <textarea
-                    rows={4}
-                    value={auditFindings}
-                    onChange={(e) => setAuditFindings(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 focus:border-[#4F46E5] text-sm text-slate-800 outline-none transition-all duration-300"
-                    placeholder="Enter planned audit checklist items..."
-                    required
-                  />
-                </div>
+            <CustomSelect
+              label="Status"
+              value={auditStatus}
+              onChange={(e) => setAuditStatus(e.target.value as "Under Review" | "Completed")}
+              options={[
+                { value: "Under Review", label: "Under Review" },
+                { value: "Completed", label: "Completed" },
+              ]}
+            />
 
-                <CustomSelect
-                  label="Status"
-                  value={auditStatus}
-                  onChange={(e) => setAuditStatus(e.target.value as "Under Review" | "Completed")}
-                  options={[
-                    { value: "Under Review", label: "Under Review" },
-                    { value: "Completed", label: "Completed" },
-                  ]}
-                />
-              </form>
+            <div className="md:col-span-2 mt-2">
+              <PremiumTextArea
+                label="Scope & Findings Description"
+                value={auditFindings}
+                onChange={(e) => setAuditFindings(e.target.value)}
+                placeholder="Enter planned audit checklist items..."
+                rows={3}
+                required
+              />
             </div>
+          </form>
+        </div>
 
-            <div className="border-t border-slate-100 pt-4 flex gap-3">
-              <button
-                type="button"
-                onClick={() => setShowDrawer(false)}
-                className="flex-1 py-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold text-sm transition-all"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                form="audit-form"
-                className="flex-1 py-3 rounded-lg bg-[#4F46E5] hover:bg-[#4338CA] text-white font-semibold text-sm shadow-sm transition-all"
-              >
-                Schedule Audit
-              </button>
-            </div>
-          </div>
-        </>
-      )}
+        <ModalFooter
+          onCancel={() => setShowDrawer(false)}
+          submitText="Schedule Audit"
+          formId="audit-form"
+        />
+      </Modal>
     </div>
   );
 }

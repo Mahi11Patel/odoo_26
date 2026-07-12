@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import * as bcrypt from "bcryptjs";
 
@@ -75,6 +76,18 @@ async function main() {
       role: "Admin",
       departmentId: corporate.id,
       xpTotal: 500,
+    },
+  });
+
+  await prisma.user.create({
+    data: {
+      id: "mock-user-id",
+      name: "Jane Executive",
+      email: "test@example.com",
+      passwordHash: bcrypt.hashSync("admin", 10),
+      role: "Admin",
+      departmentId: corporate.id,
+      xpTotal: 300,
     },
   });
 
