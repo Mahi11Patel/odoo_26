@@ -338,31 +338,31 @@ async function main() {
       {
         departmentId: corporate.id,
         metricType: "Gender",
-        value: [
+        value: JSON.stringify([
           { label: "Male", value: 8 },
           { label: "Female", value: 7 },
-        ],
+        ]),
         period: "Q2 2026",
       },
       {
         departmentId: manufacturing.id,
         metricType: "Gender",
-        value: [
+        value: JSON.stringify([
           { label: "Male", value: 75 },
           { label: "Female", value: 42 },
           { label: "Non-Binary", value: 3 },
-        ],
+        ]),
         period: "Q2 2026",
       },
       {
         departmentId: corporate.id,
         metricType: "Ethnicity",
-        value: [
+        value: JSON.stringify([
           { label: "Caucasian", value: 6 },
           { label: "Asian", value: 5 },
           { label: "Hispanic", value: 2 },
           { label: "African American", value: 2 },
-        ],
+        ]),
         period: "Q2 2026",
       },
     ],
@@ -546,12 +546,12 @@ async function main() {
   await prisma.eSGConfiguration.create({
     data: {
       key: "platform_settings",
-      value: {
+      value: JSON.stringify({
         theme: "dark",
         autoAwardBadges: true,
         allowEmployeeSelfRegistration: true,
         allowAuditDownloads: true,
-      },
+      }),
     },
   });
 

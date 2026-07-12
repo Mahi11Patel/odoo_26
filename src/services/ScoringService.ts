@@ -72,8 +72,8 @@ export class ScoringService {
       // Cache the result in ESGConfiguration
       await prisma.eSGConfiguration.upsert({
         where: { key: "cached_esg_scores" },
-        update: { value: result as any },
-        create: { key: "cached_esg_scores", value: result as any },
+        update: { value: JSON.stringify(result) },
+        create: { key: "cached_esg_scores", value: JSON.stringify(result) },
       });
 
       console.log("[Scoring Service] ESG Scores updated and cached successfully:", result);
@@ -97,7 +97,7 @@ export class ScoringService {
         where: { key: "cached_esg_scores" },
       });
       if (cached && cached.value) {
-        return cached.value as unknown as ESGScores;
+        return (typeof cached.value === "string" ? JSON.parse(cached.value) : cached.value) as ESGScores;
       }
       // If not cached, calculate and return
       return await this.calculateScores();

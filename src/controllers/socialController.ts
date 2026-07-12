@@ -266,10 +266,15 @@ export class SocialController {
         { label: "46+", value: 15 },
       ];
 
+      const parseVal = (val: any) => {
+        if (!val) return null;
+        return typeof val === "string" ? JSON.parse(val) : val;
+      };
+
       return res.status(200).json({
-        gender: genderMetric?.value || defaultGender,
-        ethnicity: ethnicityMetric?.value || defaultEthnicity,
-        ageGroup: ageGroupMetric?.value || defaultAgeGroup,
+        gender: parseVal(genderMetric?.value) || defaultGender,
+        ethnicity: parseVal(ethnicityMetric?.value) || defaultEthnicity,
+        ageGroup: parseVal(ageGroupMetric?.value) || defaultAgeGroup,
       });
     } catch (error) {
       console.error(error);

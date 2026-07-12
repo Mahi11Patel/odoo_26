@@ -1,5 +1,5 @@
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -145,7 +145,7 @@ model DiversityMetric {
   departmentId String
   department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
   metricType   String   // Gender, Ethnicity, AgeGroup
-  value        Json     // Aggregated data: { label: string, value: number }[]
+  value        String   // Aggregated data (JSON string): { label: string, value: number }[]
   period       String
 }
 
@@ -259,5 +259,5 @@ model NotificationSetting {
 model ESGConfiguration {
   id    String @id @default(uuid())
   key   String @unique
-  value Json
+  value String // JSON string
 }

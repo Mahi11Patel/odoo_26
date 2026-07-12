@@ -122,7 +122,9 @@ export class SettingsController {
       const config = await prisma.eSGConfiguration.findUnique({
         where: { key: "platform_settings" },
       });
-      return res.status(200).json(config?.value || {});
+      const val = config?.value;
+      const parsedVal = typeof val === "string" ? JSON.parse(val) : (val || {});
+      return res.status(200).json(parsedVal);
     } catch (error) {
       console.error(error);
       return res.status(500).json({ error: { code: "SERVER_ERROR", message: "Failed to fetch ESG configuration." } });
@@ -131,12 +133,14 @@ export class SettingsController {
 
   public static async putESGConfiguration(req: Request, res: Response) {
     try {
+      const valueStr = JSON.stringify(req.body);
       const config = await prisma.eSGConfiguration.upsert({
         where: { key: "platform_settings" },
-        update: { value: req.body },
-        create: { key: "platform_settings", value: req.body },
+        update: { value: valueStr },
+        create: { key: "platform_settings", value: valueStr },
       });
-      return res.status(200).json(config.value);
+      const parsedVal = typeof config.value === "string" ? JSON.parse(config.value) : config.value;
+      return res.status(200).json(parsedVal);
     } catch (error) {
       console.error(error);
       return res.status(500).json({ error: { code: "SERVER_ERROR", message: "Failed to update ESG configuration." } });
