@@ -44,7 +44,7 @@ export class SettingsController {
   public static async updateDepartment(req: Request, res: Response) {
     try {
       const department = await prisma.department.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: req.body,
       });
       return res.status(200).json(department);
@@ -57,7 +57,7 @@ export class SettingsController {
   public static async deleteDepartment(req: Request, res: Response) {
     try {
       await prisma.department.delete({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
       });
       return res.status(200).json({ success: true });
     } catch (error) {
@@ -94,7 +94,7 @@ export class SettingsController {
   public static async updateESGCategory(req: Request, res: Response) {
     try {
       const category = await prisma.eSGCategory.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: req.body,
       });
       return res.status(200).json(category);
@@ -107,7 +107,7 @@ export class SettingsController {
   public static async deleteESGCategory(req: Request, res: Response) {
     try {
       await prisma.eSGCategory.delete({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
       });
       return res.status(200).json({ success: true });
     } catch (error) {

@@ -94,6 +94,14 @@ export const challengeSchema = z.object({
   status: z.enum(["Draft", "Active", "Under Review", "Completed", "Archived"]),
 });
 
+// Policy schemas
+export const policySchema = z.object({
+  title: z.string().min(1),
+  description: z.string().min(1),
+  departmentId: z.string().uuid().optional().nullable(),
+  version: z.string().min(1),
+});
+
 // Employee Participation approval schema
 export const participationApprovalSchema = z.object({
   approval: z.enum(["Approved", "Rejected"]),

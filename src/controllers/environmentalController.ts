@@ -32,7 +32,7 @@ export class EnvironmentalController {
   public static async updateEmissionFactor(req: Request, res: Response) {
     try {
       const factor = await prisma.emissionFactor.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: req.body,
       });
       return res.status(200).json(factor);
@@ -45,7 +45,7 @@ export class EnvironmentalController {
   public static async deleteEmissionFactor(req: Request, res: Response) {
     try {
       await prisma.emissionFactor.delete({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
       });
       return res.status(200).json({ success: true });
     } catch (error) {
@@ -83,7 +83,7 @@ export class EnvironmentalController {
   public static async updateProductProfile(req: Request, res: Response) {
     try {
       const profile = await prisma.productESGProfile.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: req.body,
       });
       return res.status(200).json(profile);
@@ -96,7 +96,7 @@ export class EnvironmentalController {
   public static async deleteProductProfile(req: Request, res: Response) {
     try {
       await prisma.productESGProfile.delete({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
       });
       return res.status(200).json({ success: true });
     } catch (error) {
@@ -164,7 +164,7 @@ export class EnvironmentalController {
   public static async updateCarbonTransaction(req: Request, res: Response) {
     try {
       const transaction = await prisma.carbonTransaction.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: req.body,
       });
       return res.status(200).json(transaction);
@@ -177,7 +177,7 @@ export class EnvironmentalController {
   public static async deleteCarbonTransaction(req: Request, res: Response) {
     try {
       await prisma.carbonTransaction.delete({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
       });
       return res.status(200).json({ success: true });
     } catch (error) {
@@ -232,7 +232,7 @@ export class EnvironmentalController {
 
       // Find current goal details to compute correct progress if partial update
       const currentGoal = await prisma.environmentalGoal.findUnique({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
       });
 
       if (!currentGoal) {
@@ -245,7 +245,7 @@ export class EnvironmentalController {
       const progressPercent = nextTarget > 0 ? Math.min(Math.round((nextCurrent / nextTarget) * 100), 100) : 0;
 
       const goal = await prisma.environmentalGoal.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: {
           name,
           departmentId,
@@ -267,7 +267,7 @@ export class EnvironmentalController {
   public static async deleteGoal(req: Request, res: Response) {
     try {
       await prisma.environmentalGoal.delete({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
       });
       return res.status(200).json({ success: true });
     } catch (error) {

@@ -5,8 +5,8 @@ export function validationMiddleware(schema: ZodSchema) {
   return (req: Request, res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.body);
     if (!result.success) {
-      const errorMsg = result.error.errors
-        .map((err) => `${err.path.join(".")}: ${err.message}`)
+      const errorMsg = result.error.issues
+        .map((err: any) => `${err.path.join(".")}: ${err.message}`)
         .join("; ");
       
       return res.status(400).json({

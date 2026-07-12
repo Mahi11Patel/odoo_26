@@ -51,7 +51,7 @@ export class SocialController {
   public static async updateCsrActivity(req: Request, res: Response) {
     try {
       const activity = await prisma.cSRActivity.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: req.body,
       });
       return res.status(200).json(activity);
@@ -64,7 +64,7 @@ export class SocialController {
   public static async deleteCsrActivity(req: Request, res: Response) {
     try {
       await prisma.cSRActivity.delete({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
       });
       return res.status(200).json({ success: true });
     } catch (error) {
@@ -80,7 +80,7 @@ export class SocialController {
         return res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Not authenticated." } });
       }
 
-      const activityId = req.params.id;
+      const activityId = (req.params.id as string);
       const activity = await prisma.cSRActivity.findUnique({
         where: { id: activityId },
       });
@@ -179,7 +179,7 @@ export class SocialController {
       const { approval } = req.body; // Approved or Rejected
 
       const participation = await prisma.employeeParticipation.findUnique({
-        where: { id },
+        where: { id: id as string },
       });
 
       if (!participation) {
@@ -193,7 +193,7 @@ export class SocialController {
       // Update participation and user XP if approved
       const updated = await prisma.$transaction(async (tx) => {
         const updatedPart = await tx.employeeParticipation.update({
-          where: { id },
+          where: { id: id as string },
           data: {
             approvalStatus: approval,
             reviewedBy: reviewer.id,

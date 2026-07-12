@@ -56,7 +56,7 @@ export class GovernanceController {
   public static async updatePolicy(req: Request, res: Response) {
     try {
       const policy = await prisma.policy.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: req.body,
       });
       return res.status(200).json(policy);
@@ -69,7 +69,7 @@ export class GovernanceController {
   public static async deletePolicy(req: Request, res: Response) {
     try {
       await prisma.policy.delete({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
       });
       return res.status(200).json({ success: true });
     } catch (error) {
@@ -85,7 +85,7 @@ export class GovernanceController {
         return res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Not authenticated." } });
       }
 
-      const policyId = req.params.id;
+      const policyId = (req.params.id as string);
       const policy = await prisma.policy.findUnique({
         where: { id: policyId },
       });
@@ -169,7 +169,7 @@ export class GovernanceController {
   public static async updateAudit(req: Request, res: Response) {
     try {
       const audit = await prisma.audit.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: {
           ...req.body,
           date: req.body.date ? new Date(req.body.date) : undefined,
@@ -185,7 +185,7 @@ export class GovernanceController {
   public static async deleteAudit(req: Request, res: Response) {
     try {
       await prisma.audit.delete({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
       });
       return res.status(200).json({ success: true });
     } catch (error) {
@@ -291,7 +291,7 @@ export class GovernanceController {
       const resolvedAt = status === "Resolved" ? new Date() : null;
 
       const issue = await prisma.complianceIssue.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: {
           ...req.body,
           resolvedAt,
@@ -307,7 +307,7 @@ export class GovernanceController {
   public static async deleteComplianceIssue(req: Request, res: Response) {
     try {
       await prisma.complianceIssue.delete({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
       });
       return res.status(200).json({ success: true });
     } catch (error) {

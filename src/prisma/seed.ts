@@ -17,8 +17,8 @@ async function main() {
   await prisma.policy.deleteMany({});
   await prisma.diversityMetric.deleteMany({});
   await prisma.employeeParticipation.deleteMany({});
-  await prisma.csrActivityParticipation.deleteMany({});
-  await prisma.csrActivity.deleteMany({});
+  await prisma.cSRActivityParticipation.deleteMany({});
+  await prisma.cSRActivity.deleteMany({});
   await prisma.environmentalGoal.deleteMany({});
   await prisma.carbonTransaction.deleteMany({});
   await prisma.productESGProfile.deleteMany({});

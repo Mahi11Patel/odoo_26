@@ -62,7 +62,7 @@ export class GamificationController {
   public static async updateChallenge(req: Request, res: Response) {
     try {
       const challenge = await prisma.challenge.update({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
         data: {
           ...req.body,
           deadline: req.body.deadline ? new Date(req.body.deadline) : undefined,
@@ -78,7 +78,7 @@ export class GamificationController {
   public static async deleteChallenge(req: Request, res: Response) {
     try {
       await prisma.challenge.delete({
-        where: { id: req.params.id },
+        where: { id: (req.params.id as string) },
       });
       return res.status(200).json({ success: true });
     } catch (error) {
@@ -94,7 +94,7 @@ export class GamificationController {
         return res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Not authenticated." } });
       }
 
-      const challengeId = req.params.id;
+      const challengeId = (req.params.id as string);
       const challenge = await prisma.challenge.findUnique({
         where: { id: challengeId },
       });

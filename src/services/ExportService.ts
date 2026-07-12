@@ -24,13 +24,13 @@ export class ExportService {
         let startY = doc.y;
 
         // Draw Headers
-        doc.fontSize(10).fillColor("#1e293b"); // Slate 800
+        doc.font("Helvetica-Bold").fontSize(10).fillColor("#1e293b"); // Slate 800
         headers.forEach((header, index) => {
           doc.text(header, 30 + index * colWidth, startY, {
             width: colWidth - 10,
-            bold: true,
           });
         });
+        doc.font("Helvetica");
 
         doc.moveDown(0.5);
         doc.moveTo(30, doc.y).lineTo(570, doc.y).strokeColor("#cbd5e1").stroke();
@@ -45,12 +45,13 @@ export class ExportService {
             doc.addPage();
             startY = doc.y;
             // Redraw headers on new page
+            doc.font("Helvetica-Bold");
             headers.forEach((header, index) => {
               doc.text(header, 30 + index * colWidth, startY, {
                 width: colWidth - 10,
-                bold: true,
               });
             });
+            doc.font("Helvetica");
             doc.moveDown(0.5);
             doc.moveTo(30, doc.y).lineTo(570, doc.y).strokeColor("#cbd5e1").stroke();
             doc.moveDown(0.5);
