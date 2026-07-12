@@ -153,7 +153,16 @@ export class DashboardController {
         }),
       ]);
 
-      const activities: any[] = [];
+      interface Activity {
+        id: string;
+        type: string;
+        description: string;
+        meta: string;
+        timestamp: string;
+        status: string;
+      }
+
+      const activities: Activity[] = [];
 
       transactions.forEach((tx) => {
         activities.push({

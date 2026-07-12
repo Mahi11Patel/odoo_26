@@ -3,16 +3,16 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { CsrActivity, EmployeeParticipation, DiversityMetric } from "@/lib/mockData";
-import { Plus, Check, X, Users, Loader2, Heart, HeartHandshake, ShieldAlert, ArrowRight } from "lucide-react";
+import { Plus, Check, X, Users, Loader2, Heart, HeartHandshake, ArrowRight } from "lucide-react";
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { FloatingInput, DragDropUpload } from "../FormComponents";
 
 interface SocialModuleProps {
   initialView?: string;
-  onNavigate: (view: string) => void;
+  onNavigate?: (view: string) => void;
 }
 
-export default function SocialModule({ initialView = "social", onNavigate }: SocialModuleProps) {
+export default function SocialModule({ initialView = "social" }: SocialModuleProps) {
   const [activeTab, setActiveTab] = useState<"overview" | "csr" | "participation" | "diversity">("overview");
   const [loading, setLoading] = useState(false);
 

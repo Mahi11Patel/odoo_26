@@ -60,10 +60,16 @@ app.use((req: Request, res: Response) => {
   });
 });
 
+interface HttpError extends Error {
+  status?: number;
+  code?: string;
+}
+
 // Global Error Handler returning consistent error envelope
-app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+app.use((err: HttpError, req: Request, res: Response, next: NextFunction) => {
   console.error("Express Error Handler:", err);
   const status = err.status || 500;
+  if (typeof next === "function") { /* no-op */ }
   return res.status(status).json({
     error: {
       code: err.code || "INTERNAL_SERVER_ERROR",

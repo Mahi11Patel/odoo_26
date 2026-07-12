@@ -1,6 +1,16 @@
 import { Request, Response } from "express";
 import prisma from "../lib/prisma";
 import { ExportService } from "../services/ExportService";
+import { Prisma } from "@prisma/client";
+
+interface CustomReportFilters {
+  dateRange?: { start?: string; end?: string };
+  department?: string;
+  module?: string;
+  employee?: string;
+  challenge?: string;
+  esgCategory?: string;
+}
 
 export class ReportsController {
   public static async getEnvironmentalReport(req: Request, res: Response) {
@@ -130,22 +140,22 @@ export class ReportsController {
     }
   }
 
-  private static async getFilteredCustomReportData(filters: any) {
-    const { dateRange, department, module, employee, challenge, esgCategory } = filters;
+  private static async getFilteredCustomReportData(filters: CustomReportFilters) {
+    const { dateRange, department, employee, challenge } = filters;
     
     // Set Date filters
-    const dateQuery: any = {};
+    const dateQuery: { gte?: Date; lte?: Date } = {};
     if (dateRange?.start && dateRange?.end) {
       dateQuery.gte = new Date(dateRange.start);
       dateQuery.lte = new Date(dateRange.end);
     }
 
     // Custom filtering queries on relations
-    const whereTx: any = {};
-    const whereGoals: any = {};
-    const whereParticipations: any = {};
-    const whereAudits: any = {};
-    const whereIssues: any = {};
+    const whereTx: Prisma.CarbonTransactionWhereInput = {};
+    const whereGoals: Prisma.EnvironmentalGoalWhereInput = {};
+    const whereParticipations: Prisma.EmployeeParticipationWhereInput = {};
+    const whereAudits: Prisma.AuditWhereInput = {};
+    const whereIssues: Prisma.ComplianceIssueWhereInput = {};
 
     if (dateRange?.start && dateRange?.end) {
       whereTx.date = dateQuery;
@@ -209,7 +219,7 @@ export class ReportsController {
       // Build a unified sheet/report layout
       const headers = ["Source Data Type", "Record ID / Title", "Associated Department", "Metric/Amount (CO2/XP)", "Date / Deadline", "Status/Approval"];
       
-      const rows: any[][] = [];
+      const rows: string[][] = [];
 
       data.goals.forEach((g) => {
         rows.push(["Goal", g.name, g.department?.name || "N/A", `${g.progressPercent}% progress (${g.currentCO2}/${g.targetCO2} CO2)`, g.deadline.toLocaleDateString(), g.status]);

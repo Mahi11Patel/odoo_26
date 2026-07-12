@@ -1,12 +1,12 @@
 import { Request, Response, NextFunction } from "express";
-import { ZodSchema } from "zod";
+import { ZodSchema, ZodIssue } from "zod";
 
 export function validationMiddleware(schema: ZodSchema) {
   return (req: Request, res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.body);
     if (!result.success) {
       const errorMsg = result.error.issues
-        .map((err: any) => `${err.path.join(".")}: ${err.message}`)
+        .map((err: ZodIssue) => `${err.path.join(".")}: ${err.message}`)
         .join("; ");
       
       return res.status(400).json({

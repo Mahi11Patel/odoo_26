@@ -84,7 +84,7 @@ export class AuthController {
           token,
           refreshToken: nextRefreshToken,
         });
-      } catch (err) {
+      } catch {
         return res.status(401).json({
           error: {
             code: "UNAUTHORIZED",

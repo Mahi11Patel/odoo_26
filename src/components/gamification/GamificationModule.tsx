@@ -3,15 +3,15 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { Challenge, Badge, LeaderboardEntry } from "@/lib/mockData";
-import { Plus, Award, Calendar, Zap, Compass, ZapOff, Globe, Trophy, Star, X, Loader2, Sparkles, ShoppingBag, ArrowRight } from "lucide-react";
+import { Plus, Award, Calendar, Zap, Compass, ZapOff, Globe, Trophy, X, Loader2, Sparkles, ShoppingBag, ArrowRight } from "lucide-react";
 import { FloatingInput, CustomSelect } from "../FormComponents";
 
 interface GamificationModuleProps {
   initialView?: string;
-  onNavigate: (view: string) => void;
+  onNavigate?: (view: string) => void;
 }
 
-export default function GamificationModule({ initialView = "gamification", onNavigate }: GamificationModuleProps) {
+export default function GamificationModule({ initialView = "gamification" }: GamificationModuleProps) {
   const [activeTab, setActiveTab] = useState<"overview" | "challenges" | "participation" | "badges" | "rewards" | "leaderboard">(
     "overview"
   );
@@ -315,7 +315,7 @@ export default function GamificationModule({ initialView = "gamification", onNav
                     <div className="space-y-3.5 text-sm text-slate-600">
                       <div className="flex gap-2">
                         <Trophy size={14} className="text-teal-700 flex-shrink-0 mt-0.5" />
-                        <p>Alexander Wright unlocked "Carbon Saver" achievement badge.</p>
+                        <p>Alexander Wright unlocked &quot;Carbon Saver&quot; achievement badge.</p>
                       </div>
                       <div className="flex gap-2">
                         <Sparkles size={14} className="text-teal-700 flex-shrink-0 mt-0.5" />

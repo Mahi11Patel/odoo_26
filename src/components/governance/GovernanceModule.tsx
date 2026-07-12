@@ -3,15 +3,15 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { Audit, ComplianceIssue, Policy, PolicyAcknowledgment } from "@/lib/mockData";
-import { Plus, Download, X, Eye, FileText, CheckCircle2, Loader2, ShieldCheck, FileCheck, AlertCircle, ArrowRight } from "lucide-react";
+import { Plus, Download, X, Eye, FileText, CheckCircle2, Loader2, ShieldCheck, FileCheck, ArrowRight } from "lucide-react";
 import { FloatingInput, CustomSelect } from "../FormComponents";
 
 interface GovernanceModuleProps {
   initialView?: string;
-  onNavigate: (view: string) => void;
+  onNavigate?: (view: string) => void;
 }
 
-export default function GovernanceModule({ initialView = "governance", onNavigate }: GovernanceModuleProps) {
+export default function GovernanceModule({ initialView = "governance" }: GovernanceModuleProps) {
   const [activeTab, setActiveTab] = useState<"overview" | "policies" | "acknowledgements" | "audits" | "compliance">("overview");
   const [loading, setLoading] = useState(false);
 

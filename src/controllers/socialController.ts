@@ -266,7 +266,7 @@ export class SocialController {
         { label: "46+", value: 15 },
       ];
 
-      const parseVal = (val: any) => {
+      const parseVal = (val: unknown) => {
         if (!val) return null;
         return typeof val === "string" ? JSON.parse(val) : val;
       };

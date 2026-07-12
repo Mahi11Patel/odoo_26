@@ -493,7 +493,7 @@ async function main() {
     },
   });
 
-  const badge3 = await prisma.badge.create({
+  await prisma.badge.create({
     data: {
       name: "Sustainability Champion",
       description: "Complete 5 different ESG challenge events inside the platform.",
@@ -502,7 +502,7 @@ async function main() {
     },
   });
 
-  const badge4 = await prisma.badge.create({
+  await prisma.badge.create({
     data: {
       name: "Earth Hero",
       description: "Reach the top 3 on the monthly carbon savings leaderboard.",

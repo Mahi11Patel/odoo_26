@@ -54,19 +54,19 @@ async function handleRequest<T>(apiCall: () => Promise<T>, fallbackData: T): Pro
 }
 
 // In-Memory state for mock CRUD operations
-let environmentalGoals = [...mock.initialEnvironmentalGoals];
-let emissionFactors = [...mock.initialEmissionFactors];
-let productProfiles = [...mock.initialProductProfiles];
-let carbonTransactions = [...mock.initialCarbonTransactions];
-let csrActivities = [...mock.initialCsrActivities];
-let employeeParticipations = [...mock.initialEmployeeParticipations];
-let audits = [...mock.initialAudits];
-let complianceIssues = [...mock.initialComplianceIssues];
-let policies = [...mock.initialPolicies];
-let policyAcknowledgments = [...mock.initialPolicyAcknowledgments];
-let challenges = [...mock.initialChallenges];
-let badges = [...mock.initialBadges];
-let departments = [...mock.initialDepartments];
+const environmentalGoals = [...mock.initialEnvironmentalGoals];
+const emissionFactors = [...mock.initialEmissionFactors];
+const productProfiles = [...mock.initialProductProfiles];
+const carbonTransactions = [...mock.initialCarbonTransactions];
+const csrActivities = [...mock.initialCsrActivities];
+const employeeParticipations = [...mock.initialEmployeeParticipations];
+const audits = [...mock.initialAudits];
+const complianceIssues = [...mock.initialComplianceIssues];
+const policies = [...mock.initialPolicies];
+const policyAcknowledgments = [...mock.initialPolicyAcknowledgments];
+const challenges = [...mock.initialChallenges];
+const badges = [...mock.initialBadges];
+const departments = [...mock.initialDepartments];
 
 export const api = {
   // Auth Operations
@@ -74,7 +74,7 @@ export const api = {
     try {
       const response = await apiClient.post("/api/auth/login", { email, password });
       return response.data;
-    } catch (e) {
+    } catch {
       // Mock Login validation
       return new Promise((resolve, reject) => {
         setTimeout(() => {

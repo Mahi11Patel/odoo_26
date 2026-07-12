@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useAuth } from "@/context/AuthContext";
-import { FloatingInput } from "./FormComponents";
 import { EcoSphereLogo } from "./layout/Sidebar";
 import { motion } from "framer-motion";
 import { Lock, Mail, Loader2 } from "lucide-react";
@@ -17,6 +16,62 @@ const loginSchema = z.object({
 });
 
 type LoginSchema = z.infer<typeof loginSchema>;
+
+interface LoginInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label: string;
+  error?: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const LoginInput = React.forwardRef<HTMLInputElement, LoginInputProps>(
+  ({ label, error, icon: Icon, ...props }, ref) => {
+    const [focused, setFocused] = useState(false);
+
+    return (
+      <div className="relative mb-6">
+        <label className="block text-[15px] font-medium text-slate-300 mb-2 pl-1 select-none">
+          {label}
+        </label>
+        <div className="relative">
+          <input
+            ref={ref}
+            {...props}
+            onFocus={(e) => {
+              setFocused(true);
+              props.onFocus?.(e);
+            }}
+            onBlur={(e) => {
+              setFocused(false);
+              props.onBlur?.(e);
+            }}
+            placeholder={props.placeholder || label}
+            className={`w-full h-[62px] pl-6 pr-14 rounded-[18px] text-[18px] text-white placeholder-slate-400/90 bg-white/[0.07] backdrop-blur-md border outline-none transition-all duration-250 ease-in-out ${
+              focused
+                ? "border-emerald-500 bg-white/[0.12] shadow-[0_0_20px_rgba(16,185,129,0.18)]"
+                : error
+                ? "border-red-500/40 bg-red-500/[0.02]"
+                : "border-white/10 hover:border-white/20"
+            }`}
+          />
+          <div className="absolute right-[22px] top-1/2 -translate-y-1/2 pointer-events-none transition-all duration-250 ease-in-out">
+            <Icon
+              className={`w-6 h-6 stroke-[2] transition-all duration-250 ${
+                focused ? "text-emerald-400 scale-110" : "text-slate-400"
+              }`}
+            />
+          </div>
+        </div>
+        {error && (
+          <span className="flex items-center gap-1.5 mt-2 pl-2 text-sm text-red-400 font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
+            {error}
+          </span>
+        )}
+      </div>
+    );
+  }
+);
+LoginInput.displayName = "LoginInput";
 
 export default function LoginScreen() {
   const { login } = useAuth();
@@ -41,74 +96,76 @@ export default function LoginScreen() {
     setIsLoading(true);
     try {
       await login(data.email, data.password);
-    } catch (err: any) {
-      setErrorMsg(err.message || "Invalid credentials. Please try again.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Invalid credentials. Please try again.";
+      setErrorMsg(message);
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-4 relative z-10 font-sans">
+    <div className="min-h-screen w-full flex items-center justify-center p-4 relative z-10 font-sans bg-black/60">
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-md p-8 rounded-2xl border border-white/10 shadow-[0_24px_64px_rgba(0,0,0,0.5)] bg-[#050806]/40 backdrop-blur-xl relative overflow-hidden"
+        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+        className="w-full max-w-[540px] p-12 pb-14 rounded-[28px] border border-white/10 shadow-[0_32px_80px_rgba(0,0,0,0.65)] bg-slate-950/70 backdrop-blur-2xl animated-glow-card relative overflow-hidden"
       >
-        {/* Glow accent */}
-        <div className="absolute -top-24 -left-24 w-48 h-48 rounded-full bg-emerald-500/10 blur-[60px]" />
-        <div className="absolute -bottom-24 -right-24 w-48 h-48 rounded-full bg-emerald-500/10 blur-[60px]" />
+        {/* Glow accents */}
+        <div className="absolute -top-32 -left-32 w-64 h-64 rounded-full bg-emerald-500/[0.08] blur-[80px] pointer-events-none" />
+        <div className="absolute -bottom-32 -right-32 w-64 h-64 rounded-full bg-emerald-500/[0.08] blur-[80px] pointer-events-none" />
 
         {/* Logo and Wordmark */}
-        <div className="flex flex-col items-center mb-8 relative select-none">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-3">
-            <EcoSphereLogo className="w-10 h-10 text-emerald-400" />
+        <div className="flex flex-col items-center mb-10 relative select-none">
+          <div className="w-20 h-20 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center mb-5 shadow-[0_0_40px_rgba(16,185,129,0.25)]">
+            <EcoSphereLogo className="w-12 h-12 text-emerald-400" />
           </div>
-          <h1 className="font-serif font-bold text-3xl tracking-wide bg-gradient-to-r from-white via-slate-100 to-emerald-400 bg-clip-text text-transparent">
+          <h1 className="font-serif font-bold text-[58px] leading-none tracking-wide bg-gradient-to-r from-white via-slate-100 to-emerald-400 bg-clip-text text-transparent">
             EcoSphere
           </h1>
-          <p className="text-xs text-slate-400 mt-1">Enterprise ESG & Sustainability Management</p>
+          <p className="text-[20px] lg:text-[22px] font-medium text-slate-200/90 mt-3.5 tracking-wider text-center px-2">
+            Intelligent ESG Management for Sustainable Enterprises
+          </p>
         </div>
 
         {/* Error Callout */}
         {errorMsg && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="mb-5 p-3 rounded-lg border border-red-500/20 bg-red-950/20 text-xs text-accent-red/90 flex items-center gap-2"
+            className="mb-6 p-4 rounded-xl border border-red-500/20 bg-red-950/30 text-[15px] text-red-300 flex items-center gap-2"
           >
+            <span className="w-2 h-2 rounded-full bg-red-400 animate-pulse flex-shrink-0" />
             <span>{errorMsg}</span>
           </motion.div>
         )}
 
         {/* Login Form */}
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 relative">
-          <div className="relative">
-            <Mail size={16} className="absolute right-4 top-4.5 text-slate-500 z-10" />
-            <FloatingInput
-              label="Email Address"
-              type="email"
-              error={errors.email?.message}
-              {...register("email")}
-            />
-          </div>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 relative">
+          <LoginInput
+            label="Email Address"
+            type="email"
+            placeholder="Enter your corporate email"
+            error={errors.email?.message}
+            icon={Mail}
+            {...register("email")}
+          />
 
-          <div className="relative">
-            <Lock size={16} className="absolute right-4 top-4.5 text-slate-500 z-10" />
-            <FloatingInput
-              label="Password"
-              type="password"
-              error={errors.password?.message}
-              {...register("password")}
-            />
-          </div>
+          <LoginInput
+            label="Password"
+            type="password"
+            placeholder="Enter your security password"
+            error={errors.password?.message}
+            icon={Lock}
+            {...register("password")}
+          />
 
           {/* Form Actions */}
-          <div className="flex items-center justify-between text-xs text-slate-400 px-1">
-            <label className="flex items-center gap-2 cursor-pointer select-none">
+          <div className="flex items-center justify-between text-[16px] text-slate-300 px-1 font-medium mt-4">
+            <label className="flex items-center gap-3.5 cursor-pointer select-none">
               <input
                 type="checkbox"
-                className="rounded bg-black/45 border-white/10 text-emerald-500 focus:ring-emerald-500/20 w-4 h-4"
+                className="rounded-[6px] bg-black/45 border-white/15 text-emerald-500 focus:ring-emerald-500/20 w-[21px] h-[21px] transition-all"
                 {...register("rememberMe")}
               />
               Remember Me
@@ -119,7 +176,7 @@ export default function LoginScreen() {
                 e.preventDefault();
                 alert("Demo Forgot Password trigger. Use 'test@example.com' with pass 'admin' to login.");
               }}
-              className="hover:text-emerald-300 transition-colors duration-200"
+              className="hover:text-emerald-400 transition-colors duration-250"
             >
               Forgot Password?
             </a>
@@ -129,11 +186,11 @@ export default function LoginScreen() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full mt-6 py-3 px-4 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-semibold text-sm transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 border border-emerald-500/20 shadow-[0_4px_20px_rgba(16,185,129,0.15)] focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-black"
+            className="w-full h-[60px] mt-8 rounded-[18px] bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold text-[19px] transition-all duration-250 flex items-center justify-center gap-2.5 disabled:opacity-50 border border-emerald-500/20 shadow-[0_10px_30px_rgba(16,185,129,0.2)] hover:-translate-y-0.5 hover:shadow-[0_12px_35px_rgba(16,185,129,0.3)] focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-black outline-none"
           >
             {isLoading ? (
               <>
-                <Loader2 size={16} className="animate-spin" /> Authenticating...
+                <Loader2 size={20} className="animate-spin" /> Authenticating...
               </>
             ) : (
               "Access EcoSphere"

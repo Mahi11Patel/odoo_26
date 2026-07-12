@@ -3,15 +3,15 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { EnvironmentalGoal, EmissionFactor, ProductProfile, CarbonTransaction } from "@/lib/mockData";
-import { Plus, Edit2, Trash2, Download, X, Loader2, Leaf, Zap, ShieldAlert, ArrowRight } from "lucide-react";
+import { Plus, Edit2, Trash2, Download, X, Loader2, Leaf, Zap, ArrowRight } from "lucide-react";
 import { FloatingInput, CustomSelect } from "../FormComponents";
 
 interface EnvironmentalModuleProps {
   initialView?: string;
-  onNavigate: (view: string) => void;
+  onNavigate?: (view: string) => void;
 }
 
-export default function EnvironmentalModule({ initialView = "environmental", onNavigate }: EnvironmentalModuleProps) {
+export default function EnvironmentalModule({ initialView = "environmental" }: EnvironmentalModuleProps) {
   const [activeTab, setActiveTab] = useState<"overview" | "goals" | "factors" | "profiles" | "transactions">("overview");
   const [loading, setLoading] = useState(false);
 

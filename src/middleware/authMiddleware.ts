@@ -25,7 +25,7 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction) 
     const decoded = verifyAccessToken(token);
     (req as AuthenticatedRequest).user = decoded;
     next();
-  } catch (error) {
+  } catch {
     return res.status(401).json({
       error: {
         code: "UNAUTHORIZED",

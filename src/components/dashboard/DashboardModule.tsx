@@ -14,7 +14,7 @@ function CountUp({ value, duration = 1000 }: { value: number; duration?: number 
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    let start = 0;
+    const start = 0;
     const end = value;
     if (start === end) return;
 

@@ -3,15 +3,15 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { Department } from "@/lib/mockData";
-import { Plus, Edit2, Trash2, X, Info, Settings, Loader2, ArrowRight } from "lucide-react";
+import { Plus, X, Info, Settings, Loader2, ArrowRight } from "lucide-react";
 import { FloatingInput, CustomSelect } from "../FormComponents";
 
 interface SettingsModuleProps {
   initialView?: string;
-  onNavigate: (view: string) => void;
+  onNavigate?: (view: string) => void;
 }
 
-export default function SettingsModule({ initialView = "settings", onNavigate }: SettingsModuleProps) {
+export default function SettingsModule({ initialView = "settings" }: SettingsModuleProps) {
   const [activeTab, setActiveTab] = useState<"overview" | "depts" | "categories" | "config" | "notifications">("overview");
   const [loading, setLoading] = useState(false);
 

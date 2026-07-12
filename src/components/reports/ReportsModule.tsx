@@ -6,10 +6,10 @@ import { FloatingInput, CustomSelect } from "../FormComponents";
 
 interface ReportsModuleProps {
   initialView?: string;
-  onNavigate: (view: string) => void;
+  onNavigate?: (view: string) => void;
 }
 
-export default function ReportsModule({ initialView = "reports", onNavigate }: ReportsModuleProps) {
+export default function ReportsModule({ initialView = "reports" }: ReportsModuleProps) {
   const [activeTab, setActiveTab] = useState<"overview" | "standard" | "builder">("overview");
   const [isRunning, setIsRunning] = useState(false);
   const [reportResult, setReportResult] = useState<string | null>(null);

@@ -2,7 +2,7 @@ import PDFDocument from "pdfkit";
 import ExcelJS from "exceljs";
 
 export class ExportService {
-  public static async generatePDF(title: string, headers: string[], rows: any[][]): Promise<Buffer> {
+  public static async generatePDF(title: string, headers: string[], rows: (string | number)[][]): Promise<Buffer> {
     return new Promise<Buffer>((resolve, reject) => {
       try {
         const doc = new PDFDocument({ margin: 30 });
@@ -58,7 +58,6 @@ export class ExportService {
             startY = doc.y;
           }
 
-          let maxHeight = 12;
           row.forEach((cell, index) => {
             const text = cell === null || cell === undefined ? "" : String(cell);
             doc.text(text, 30 + index * colWidth, startY, {
@@ -75,7 +74,7 @@ export class ExportService {
     });
   }
 
-  public static async generateExcel(sheetName: string, headers: string[], rows: any[][]): Promise<Buffer> {
+  public static async generateExcel(sheetName: string, headers: string[], rows: (string | number)[][]): Promise<Buffer> {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet(sheetName);
 
@@ -109,7 +108,7 @@ export class ExportService {
     return Buffer.from(buffer);
   }
 
-  public static generateCSV(headers: string[], rows: any[][]): string {
+  public static generateCSV(headers: string[], rows: (string | number)[][]): string {
     const csvRows: string[] = [];
 
     // Header row
